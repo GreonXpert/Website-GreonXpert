@@ -903,12 +903,14 @@ export default function AppleSolutionsShowcase() {
 
       <Stack spacing={{ xs: 6, md: 10 }} sx={{ pb: { xs: 8, md: 12 } }}>
         {solutions.map((solution, index) => (
-          <AppleSection 
-            key={solution.key || solution._id || index}
-            solution={solution} 
-            onLearnMore={handleLearnMore} 
-            flip={index % 2 !== 0} 
-          />
+          // anchor so /solutions/<key> (Home links) can scroll to this product
+          <Box key={solution.key || solution._id || index} id={solution.key} sx={{ scrollMarginTop: 100 }}>
+            <AppleSection
+              solution={solution}
+              onLearnMore={handleLearnMore}
+              flip={index % 2 !== 0}
+            />
+          </Box>
         ))}
       </Stack>
 

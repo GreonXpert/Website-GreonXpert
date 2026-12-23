@@ -391,7 +391,7 @@ const MobileCard = ({ t, active, total, autoplayMs }) => {
 };
 
 /* ===================== Main Component ===================== */
-const Testimonials = () => {
+const Testimonials = ({ heading = 'What clients say' }) => {
   const theme = useTheme();
   const isSmall = useMediaQuery(theme.breakpoints.down('sm'));   // < 600
   const isMdUp = useMediaQuery(theme.breakpoints.up('md'));      // ≥ 900
@@ -603,13 +603,7 @@ const Testimonials = () => {
             color: 'transparent',
           }}
         >
-          Trusted by Industry Leaders
-        </Typography>
-        <Typography
-          variant="h6"
-          sx={{ color: 'text.secondary', maxWidth: 760, lineHeight: 1.65 }}
-        >
-          Real-time testimonials from our valued clients and partners.
+          {heading}
         </Typography>
       </Container>
 
