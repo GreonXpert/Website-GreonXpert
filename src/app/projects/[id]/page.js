@@ -14,7 +14,7 @@ async function find(id) {
 }
 
 export async function generateMetadata({ params }) {
-  const { projects, i } = await find(params.id);
+  const { projects, i } = await find((await params).id);
   const p = projects[i];
   if (!p) return { title: 'Project', alternates: { canonical: '/projects' } };
   const description = [p.category, p.role, p.standard, p.location].filter(Boolean).join(' · ');
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function Page({ params }) {
-  const { ok, projects, i } = await find(params.id);
+  const { ok, projects, i } = await find((await params).id);
   if (i === -1) {
     // API down at build/render time: show nothing rather than a false 404
     if (!ok) return <main style={{ minHeight: '60vh' }} />;

@@ -4,9 +4,23 @@ import { fileURLToPath } from 'node:url';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Safe for every page. The CSP limits only what the site never does (being framed by
+// other sites, plugins, posting forms elsewhere), so maps, videos and images still load.
+const securityHeaders = [
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000' }, // this host only: other subdomains are separate apps
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  outputFileTracingRoot: dirname,
+  headers: async () => [{ source: '/:path*', headers: securityHeaders }],
   // The old CRA env names are still read by legacy components; map them from the
   // Next.js public names (NEXT_PUBLIC_*) so both work. Never map secrets here.
   env: {
