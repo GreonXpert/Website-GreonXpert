@@ -18,7 +18,8 @@ function relatedFor(s, all) {
 
 export async function generateMetadata({ params }) {
   const { solutions } = await getData();
-  const s = solutions.find((x) => x.key === params.slug);
+  const { slug } = await params;
+  const s = solutions.find((x) => x.key === slug);
   if (!s) return { title: 'Solution not found' };
   return {
     title: { absolute: s.seo.title },
@@ -40,7 +41,8 @@ function jsonLd(s) {
 
 export default async function Page({ params }) {
   const { solutions } = await getData();
-  const s = solutions.find((x) => x.key === params.slug);
+  const { slug } = await params;
+  const s = solutions.find((x) => x.key === slug);
   if (!s) notFound();
   return (
     <>
