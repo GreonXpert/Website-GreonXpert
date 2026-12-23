@@ -1,3 +1,4 @@
+'use client';
 // src/components/Navbar/index.js
 
 import React, { useState, useEffect } from "react";

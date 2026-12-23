@@ -9,7 +9,7 @@ const ThreeJSGlobe = () => {
   const [hoverD, setHoverD] = useState();
 
   useEffect(() => {
-    fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
+    fetch('/data/world.geojson')
       .then(res => res.json())
       .then(setCountries);
   }, []);

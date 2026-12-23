@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Dialog, DialogContent, TextField, Button, Grid, Typography, Box,
   IconButton, FormControl, InputLabel, Select, MenuItem,
-  Avatar, Step, Stepper, StepLabel, CircularProgress, Stack, Divider,
+  CircularProgress, Stack,
   RadioGroup, Radio, FormControlLabel, FormGroup, Checkbox, OutlinedInput,
   Chip, Alert
 } from '@mui/material';
@@ -12,30 +12,43 @@ import { useTheme } from '@mui/material/styles';
 import CloseIcon from '@mui/icons-material/Close';
 import SendIcon from '@mui/icons-material/Send';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
+import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import axios from 'axios';
 import { API_BASE } from '../../utils/api';
+import { T } from '../Home/common';
 
 // API Configuration
 const API_URL = `${API_BASE}/api/careers`;
 
+// Premium look, shared with the Careers / Contact pages
+const darkPanel = `radial-gradient(480px 300px at 100% 0%, rgba(26,201,159,.32), transparent 60%), linear-gradient(160deg, ${T.dark} 0%, #0A3D34 100%)`;
+const stepTitle = { fontFamily: T.head, fontWeight: 700, fontSize: 22, color: T.ink };
+const pillBtn = { textTransform: 'none', borderRadius: '999px', height: 50, px: 3, fontFamily: T.text, fontWeight: 600, fontSize: 15 };
+
 // Reusable Styles for Inputs
-const commonInputStyles = (theme) => ({
+const commonInputStyles = () => ({
   '& .MuiOutlinedInput-root': {
-    borderRadius: 2,
-    backgroundColor: 'white',
-    transition: 'border-color 0.3s, box-shadow 0.3s',
-    '&:hover .MuiOutlinedInput-notchedOutline': {
-      borderColor: theme.palette.primary.light,
-    },
-    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-      borderColor: theme.palette.primary.main,
-      borderWidth: '2px',
-    },
+    borderRadius: '14px',
+    backgroundColor: '#F7FBFA',
+    fontFamily: T.text,
+    transition: 'background-color .25s, box-shadow .25s',
+    '& .MuiOutlinedInput-notchedOutline': { borderColor: T.lineSolid, borderWidth: '1.5px' },
+    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(26,201,159,.5)' },
+    '&.Mui-focused': { backgroundColor: '#fff', boxShadow: '0 0 0 4px rgba(26,201,159,.14)' },
+    '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: T.accent, borderWidth: '1.5px' },
+    '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: '#E5484D' },
   },
-  '& .MuiInputLabel-root.Mui-focused': {
-    color: theme.palette.primary.main,
-  },
+  '& .MuiInputLabel-root': { fontFamily: T.text, color: T.muted },
+  '& .MuiInputLabel-root.Mui-focused': { color: T.accentDark },
+  '& .MuiFormHelperText-root': { fontFamily: T.text, ml: 0.5 },
+  '& .MuiInputLabel-asterisk': { color: T.accent },
 });
+const choiceSx = { '& .MuiRadio-root.Mui-checked, & .MuiCheckbox-root.Mui-checked': { color: T.accent }, '& .MuiFormControlLabel-label': { fontFamily: T.text, fontSize: 15, color: T.body } };
+const qLabel = { fontFamily: T.head, fontWeight: 600, fontSize: 15, color: T.ink, mb: 0.75 };
 
 // Groups a job's custom questions by their section, in first-seen order
 const groupQuestionsBySection = (questions) => {
@@ -124,9 +137,9 @@ const QuestionField = ({ q, answers, handleAnswerChange, errors, theme }) => {
   if (q.questionType === 'yesno') {
     return (
       <Box>
-        <Typography variant="body2" sx={{ mb: 0.5 }}>{q.questionText}{q.required && ' *'}</Typography>
+        <Typography sx={qLabel}>{q.questionText}{q.required && <Box component="span" sx={{ color: T.accent }}> *</Box>}</Typography>
         <RadioGroup
-          row
+          row sx={choiceSx}
           value={answers[q._id] === undefined ? '' : String(answers[q._id])}
           onChange={(e) => handleAnswerChange(q._id, e.target.value === 'true')}
         >
@@ -141,8 +154,8 @@ const QuestionField = ({ q, answers, handleAnswerChange, errors, theme }) => {
   if (q.questionType === 'radio') {
     return (
       <Box>
-        <Typography variant="body2" sx={{ mb: 0.5 }}>{q.questionText}{q.required && ' *'}</Typography>
-        <RadioGroup value={answers[q._id] ?? ''} onChange={(e) => handleAnswerChange(q._id, e.target.value)}>
+        <Typography sx={qLabel}>{q.questionText}{q.required && <Box component="span" sx={{ color: T.accent }}> *</Box>}</Typography>
+        <RadioGroup sx={choiceSx} value={answers[q._id] ?? ''} onChange={(e) => handleAnswerChange(q._id, e.target.value)}>
           {(q.options || []).map((opt, oi) => (
             <FormControlLabel key={oi} value={opt} control={<Radio />} label={opt} />
           ))}
@@ -156,8 +169,8 @@ const QuestionField = ({ q, answers, handleAnswerChange, errors, theme }) => {
     const selected = Array.isArray(answers[q._id]) ? answers[q._id] : [];
     return (
       <Box>
-        <Typography variant="body2" sx={{ mb: 0.5 }}>{q.questionText}{q.required && ' *'}</Typography>
-        <FormGroup>
+        <Typography sx={qLabel}>{q.questionText}{q.required && <Box component="span" sx={{ color: T.accent }}> *</Box>}</Typography>
+        <FormGroup sx={choiceSx}>
           {(q.options || []).map((opt, oi) => (
             <FormControlLabel
               key={oi}
@@ -181,7 +194,7 @@ const QuestionField = ({ q, answers, handleAnswerChange, errors, theme }) => {
 
   if (q.questionType === 'dropdown') {
     return (
-      <FormControl fullWidth required={q.required} error={!!errors[errorKey]}>
+      <FormControl fullWidth required={q.required} error={!!errors[errorKey]} sx={commonInputStyles()}>
         <InputLabel>{q.questionText}</InputLabel>
         <Select value={answers[q._id] ?? ''} label={q.questionText} onChange={(e) => handleAnswerChange(q._id, e.target.value)}>
           {(q.options || []).map((opt, oi) => <MenuItem key={oi} value={opt}>{opt}</MenuItem>)}
@@ -194,7 +207,7 @@ const QuestionField = ({ q, answers, handleAnswerChange, errors, theme }) => {
   if (q.questionType === 'multiselect') {
     const selected = Array.isArray(answers[q._id]) ? answers[q._id] : [];
     return (
-      <FormControl fullWidth required={q.required} error={!!errors[errorKey]}>
+      <FormControl fullWidth required={q.required} error={!!errors[errorKey]} sx={commonInputStyles()}>
         <InputLabel>{q.questionText}</InputLabel>
         <Select
           multiple
@@ -230,7 +243,7 @@ const SectionStep = ({ section, questions, answers, handleAnswerChange, errors }
   const theme = useTheme();
   return (
     <Box>
-      <Typography variant="h6" sx={{ mb: 3, color: '#1AC99F', fontWeight: 600 }}>
+      <Typography component="h3" sx={{ ...stepTitle, mb: 3 }}>
         {section}
       </Typography>
       <Stack spacing={3}>
@@ -248,7 +261,7 @@ const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOve
   const theme = useTheme();
   return (
     <Box>
-      <Typography variant="h6" sx={{ mb: 1, color: '#1AC99F', fontWeight: 600 }}>
+      <Typography component="h3" sx={{ ...stepTitle, mb: 1 }}>
         A Few More Details
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
@@ -320,74 +333,60 @@ const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOve
 
 const ReviewStep = ({ contact, consent, setConsent, errors }) => (
   <Box>
-    <Typography variant="h6" sx={{ mb: 3, color: '#1AC99F', fontWeight: 600 }}>
-      Review & Consent
-    </Typography>
-    <Grid container spacing={2} sx={{ mb: 3 }}>
-      <Grid item xs={12} sm={6}>
-        <Typography variant="caption" color="text.secondary">Name</Typography>
-        <Typography variant="body1">{contact.firstName} {contact.lastName}</Typography>
-      </Grid>
-      <Grid item xs={12} sm={6}>
-        <Typography variant="caption" color="text.secondary">Email</Typography>
-        <Typography variant="body1">{contact.email}</Typography>
-      </Grid>
-      <Grid item xs={12} sm={6}>
-        <Typography variant="caption" color="text.secondary">Phone</Typography>
-        <Typography variant="body1">{contact.phone}</Typography>
-      </Grid>
-      <Grid item xs={12} sm={6}>
-        <Typography variant="caption" color="text.secondary">Resume / CV</Typography>
-        <Typography variant="body1" sx={{ wordBreak: 'break-all' }}>{contact.resumeUrl}</Typography>
-      </Grid>
-    </Grid>
-    <Divider sx={{ mb: 3 }} />
-    <Box sx={{ p: 2, bgcolor: '#f8f9fa', borderRadius: 2, border: '1px solid #e9ecef' }}>
-      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-        Data Processing Consent
+    <Typography component="h3" sx={{ ...stepTitle, mb: 3 }}>Review &amp; consent</Typography>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5, mb: 3 }}>
+      {[['Name', `${contact.firstName} ${contact.lastName}`.trim(), errors.name], ['Email', contact.email, errors.email], ['Phone', contact.phone, errors.phone], ['Resume / CV', contact.resumeUrl, errors.resumeUrl]].map(([k, v, err]) => (
+        <Box key={k} sx={{ p: 2, borderRadius: '16px', bgcolor: err ? '#FFF6F5' : '#F7FBFA', border: `1px solid ${err ? 'rgba(229,72,77,.35)' : T.lineSolid}`, minWidth: 0 }}>
+          <Typography sx={{ fontFamily: T.text, fontSize: 10.5, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: T.muted, mb: 0.5 }}>{k}</Typography>
+          <Typography sx={{ fontFamily: T.head, fontWeight: 600, fontSize: 15, color: v ? T.ink : T.muted, wordBreak: 'break-all' }}>{v || '—'}</Typography>
+          {err && <Typography sx={{ fontFamily: T.text, fontSize: 12.5, color: '#C9363B', mt: 0.5 }}>{err}</Typography>}
+        </Box>
+      ))}
+    </Box>
+    <Box sx={{ p: 2.5, borderRadius: '18px', bgcolor: '#F3FBF8', border: `1px solid ${errors.consentToDataProcessing ? 'rgba(229,72,77,.45)' : T.lineSolid}` }}>
+      <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontFamily: T.head, fontWeight: 600, fontSize: 15, color: T.ink, mb: 1 }}>
+        <LockOutlinedIcon sx={{ fontSize: 18, color: T.accentDark }} />Data processing consent
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6, mb: 1.5 }}>
+      <Typography sx={{ fontFamily: T.text, fontSize: 14, lineHeight: 1.65, color: T.body, mb: 1.5 }}>
         By submitting this application, you consent to Greon Xpert processing your personal data
         for recruitment purposes in accordance with applicable data protection laws. Your data will
-        be stored securely and used only for recruitment-related activities.
+        be stored securely and used only for recruitment-related activities. Our{' '}
+        <Box component="a" href="/dpdp-notice" target="_blank" rel="noopener" sx={{ color: T.accentDark, fontWeight: 600 }}>DPDP notice</Box>{' '}
+        explains your rights and how to withdraw your consent.
       </Typography>
       <FormControlLabel
+        sx={choiceSx}
         control={<Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} />}
         label="I consent to Greon Xpert processing my personal data for recruitment purposes. *"
       />
       {errors.consentToDataProcessing && (
-        <Typography variant="caption" color="error" display="block">{errors.consentToDataProcessing}</Typography>
+        <Typography sx={{ fontFamily: T.text, fontSize: 12.5, color: '#C9363B', display: 'block' }}>{errors.consentToDataProcessing}</Typography>
       )}
     </Box>
   </Box>
 );
 
 const SuccessStep = ({ onClose, applicationId }) => (
-  <Box sx={{ textAlign: 'center', py: 4 }}>
-    <Avatar sx={{ bgcolor: '#4CAF50', width: 80, height: 80, mx: 'auto', mb: 3 }}>
-      <CheckCircleIcon sx={{ fontSize: 40 }} />
-    </Avatar>
-    <Typography variant="h5" sx={{ fontWeight: 700, mb: 2, color: '#4CAF50' }}>
-      Application Submitted Successfully!
-    </Typography>
-    <Typography sx={{ mb: 3, color: 'text.secondary' }}>
-      Thank you for your interest in joining Greon Xpert. We have received your application
-      and will review it carefully. If your profile matches our requirements, we'll contact you soon.
+  <Box sx={{ textAlign: 'center', py: { xs: 3, md: 5 } }} role="status" aria-live="polite">
+    <Box sx={{ width: 92, height: 92, mx: 'auto', mb: 3, borderRadius: '50%', display: 'grid', placeItems: 'center', background: T.gradient, color: '#fff', boxShadow: '0 0 0 14px rgba(26,201,159,.12), 0 24px 48px -16px rgba(26,201,159,.8)', animation: 'apPop .5s cubic-bezier(.22,1,.36,1)', '@keyframes apPop': { from: { transform: 'scale(.5)', opacity: 0 }, to: { transform: 'scale(1)', opacity: 1 } } }}>
+      <CheckCircleIcon sx={{ fontSize: 46 }} />
+    </Box>
+    <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: T.accentDark, mb: 1 }}>Application received</Typography>
+    <Typography sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 24, md: 30 }, color: T.ink, mb: 1.5 }}>Thank you for applying.</Typography>
+    <Typography sx={{ fontFamily: T.text, fontSize: 15.5, lineHeight: 1.7, color: T.body, maxWidth: 460, mx: 'auto', mb: 3 }}>
+      We have received your application and will review it carefully. If your profile matches what the role needs, we’ll contact you.
     </Typography>
     {applicationId && (
-      <Typography variant="body2" sx={{ mb: 3, color: 'text.secondary' }}>
+      <Typography sx={{ display: 'inline-block', fontFamily: T.text, fontSize: 13.5, color: T.body, px: 1.75, py: 0.75, borderRadius: '999px', bgcolor: '#F3FBF8', border: `1px solid ${T.lineSolid}`, mb: 3 }}>
         Application ID: <strong>{applicationId}</strong>
       </Typography>
     )}
-    <Button
-      variant="contained"
-      onClick={onClose}
-      sx={{ bgcolor: '#1AC99F', '&:hover': { bgcolor: '#0E9A78' }, borderRadius: 2, px: 4 }}
-    >
-      Close
-    </Button>
+    <Box>
+      <Button onClick={onClose} variant="contained" disableElevation sx={{ ...pillBtn, background: T.gradient, color: '#fff', px: 4 }}>Done</Button>
+    </Box>
   </Box>
 );
+
 
 const emptyContactOverrides = { firstName: '', lastName: '', email: '', phone: '', resumeUrl: '' };
 
@@ -571,47 +570,58 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
       onClose={handleClose}
       maxWidth="md"
       fullWidth
-      PaperProps={{ sx: { borderRadius: 3, minHeight: '70vh' } }}
+      scroll="body"
+      aria-labelledby="apply-title"
+      PaperProps={{ sx: { borderRadius: { xs: '22px', md: '28px' }, overflow: 'hidden', m: { xs: 1.5, md: 4 }, width: { xs: 'calc(100% - 24px)', md: '100%' } } }}
+      slotProps={{ backdrop: { sx: { bgcolor: 'rgba(6,46,40,.55)', backdropFilter: 'blur(6px)' } } }}
     >
-      <Box sx={{ p: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Typography variant="h5" sx={{ fontWeight: 700, color: '#1AC99F' }}>
-            Job Application
-          </Typography>
-          <IconButton onClick={handleClose} sx={{ color: '#666' }}>
-            <CloseIcon />
-          </IconButton>
-        </Box>
-
+      <Box sx={{ position: 'relative', overflow: 'hidden', p: { xs: 3, md: 4 }, pr: { xs: 7, md: 8 }, background: darkPanel, color: '#fff' }}>
+        <IconButton onClick={handleClose} aria-label="Close" sx={{ position: 'absolute', right: 16, top: 16, color: '#fff', bgcolor: 'rgba(255,255,255,.1)', '&:hover': { bgcolor: 'rgba(255,255,255,.2)' } }}>
+          <CloseIcon />
+        </IconButton>
+        <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: '#3EE0B5', mb: 1 }}>Apply for</Typography>
+        <Typography id="apply-title" component="h2" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 22, md: 28 }, lineHeight: 1.2, mb: selectedJob ? 1.5 : 0 }}>
+          {selectedJob?.jobRole || 'Job application'}
+        </Typography>
         {selectedJob && (
-          <Box sx={{ mb: 3, p: 2, bgcolor: '#f8f9fa', borderRadius: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 600, color: '#1AC99F' }}>
-              {selectedJob.jobRole}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {[
-                selectedJob.experienceRequired && `Experience: ${selectedJob.experienceRequired}`,
-                selectedJob.location && `Location: ${selectedJob.location}`
-              ].filter(Boolean).join(' • ')}
-            </Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+            {[[PlaceRoundedIcon, selectedJob.location], [TrendingUpRoundedIcon, selectedJob.experienceRequired && `Experience: ${selectedJob.experienceRequired}`]].filter(([, v]) => v).map(([I, v]) => (
+              <Box key={v} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.25, py: 0.5, borderRadius: '999px', bgcolor: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)', fontFamily: T.text, fontSize: 12.5, fontWeight: 600 }}>
+                <I sx={{ fontSize: 15, color: '#3EE0B5' }} />{v}
+              </Box>
+            ))}
           </Box>
         )}
+      </Box>
 
+      <Box sx={{ p: { xs: 3, md: 4 } }}>
         {!selectedJob && (
-          <Alert severity="warning" sx={{ mb: 3, borderRadius: 2 }}>
+          <Alert severity="warning" sx={{ mb: 3, borderRadius: '14px' }}>
             No job selected. Please close this and pick a role to apply for.
           </Alert>
         )}
 
-        <Stepper activeStep={activeStep} sx={{ mb: 4, flexWrap: 'wrap', rowGap: 2 }}>
-          {stepDefs.map((step) => (
-            <Step key={step.key}>
-              <StepLabel>{step.label}</StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+        {currentKey !== 'submitted' && (
+          <Box sx={{ mb: 3.5 }} aria-label={`Step ${activeStep + 1} of ${stepDefs.length - 1}`}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, mb: 1.25 }}>
+              <Typography sx={{ fontFamily: T.text, fontSize: 12.5, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: T.accentDark }}>
+                Step {activeStep + 1} of {stepDefs.length - 1}
+              </Typography>
+              <Typography sx={{ fontFamily: T.text, fontSize: 13, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {stepDefs[activeStep + 1] && stepDefs[activeStep + 1].key !== 'submitted' ? `Next: ${stepDefs[activeStep + 1].label}` : 'Last step'}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', gap: 0.75 }}>
+              {stepDefs.slice(0, -1).map((s, i) => (
+                <Box key={s.key} title={s.label} sx={{ flex: 1, height: 6, borderRadius: '999px', bgcolor: T.lineSolid, overflow: 'hidden' }}>
+                  <Box sx={{ height: '100%', width: i <= activeStep ? '100%' : '0%', background: T.gradient, transition: 'width .45s cubic-bezier(.22,1,.36,1)' }} />
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        )}
 
-        <DialogContent sx={{ px: 0 }}>
+        <DialogContent sx={{ p: 0, overflow: 'visible' }}>
           {currentKey?.startsWith('section::') && (
             <SectionStep
               section={currentStep.label}
@@ -638,31 +648,32 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
         </DialogContent>
 
         {currentKey !== 'submitted' && (
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3 }}>
-            <Button onClick={handleBack} disabled={activeStep === 0} sx={{ textTransform: 'none' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, mt: 4, pt: 3, borderTop: `1px solid ${T.lineSolid}` }}>
+            <Button onClick={handleBack} disabled={activeStep === 0} startIcon={<ArrowBackRoundedIcon />}
+              sx={{ ...pillBtn, color: T.accentDark, border: `1.5px solid ${T.lineSolid}`, '&.Mui-disabled': { opacity: 0.4, color: T.muted } }}>
               Back
             </Button>
 
             {activeStep === stepDefs.length - 2 ? (
               <Button
                 variant="contained"
+                disableElevation
                 onClick={handleSubmit}
                 disabled={isSubmitting || !selectedJob}
-                startIcon={isSubmitting ? <CircularProgress size={16} /> : <SendIcon />}
-                sx={{
-                  textTransform: 'none', borderRadius: 2, px: 4, py: 1.2, fontSize: '1rem', fontWeight: 600,
-                  bgcolor: '#1AC99F', '&:hover': { bgcolor: '#0E9A78' }
-                }}
+                endIcon={isSubmitting ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SendIcon />}
+                sx={{ ...pillBtn, background: T.gradient, color: '#fff', boxShadow: '0 16px 30px -14px rgba(26,201,159,.85)', '&.Mui-disabled': { color: '#fff', opacity: 0.7 } }}
               >
-                {isSubmitting ? 'Submitting...' : 'Submit Application'}
+                {isSubmitting ? 'Submitting…' : 'Submit application'}
               </Button>
             ) : (
               <Button
                 variant="contained"
+                disableElevation
                 onClick={handleNext}
-                sx={{ textTransform: 'none', bgcolor: '#1AC99F', '&:hover': { bgcolor: '#0E9A78' } }}
+                endIcon={<ArrowForwardRoundedIcon />}
+                sx={{ ...pillBtn, background: T.gradient, color: '#fff', boxShadow: '0 16px 30px -14px rgba(26,201,159,.85)' }}
               >
-                Next
+                Continue
               </Button>
             )}
           </Box>
@@ -671,5 +682,6 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
     </Dialog>
   );
 };
+
 
 export default ApplicationForm;

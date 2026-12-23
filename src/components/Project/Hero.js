@@ -8,10 +8,8 @@ import ThreeJSBackground from '../Contact/ThreeJSBackground';
 import axios from 'axios';
 import { API_BASE } from '../../utils/api';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { MAPBOX_TOKEN } from '../../utils/mapboxToken';
 
-const MAPBOX_TOKEN =
-  process.env.REACT_APP_MAPBOX_TOKEN ||
-  'pk.eyJ1IjoiZmF6aWxkaWdpdGFsbWFya2V0ZXIiLCJhIjoiY21lbW0yMjV4MDVlNjJpcjRmaXJtcW13cyJ9.riRXNNneWgLkBBhZ02_b5Q';
 
 const API_URL = `${API_BASE}/api/projects`;
 
