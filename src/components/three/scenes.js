@@ -6,13 +6,13 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Float, Html, Line, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 import Scene from './Scene';
+import { H, useContent, live, turned } from '../../site/runtime';
+import pageCopy from '../../content/scenes';
 
-const GREEN = '#1AC99F';
-const TEAL = '#2E8B8B';
-const APP_COLORS = ['#1AC99F', '#4FC3C7', '#7FA8F0'];
+const APP_COLORS = live(() => [H.accent, H.aqua, H.sky]);
 
 /* ── Floating glass shapes (hero accents, section backgrounds) ───────────── */
-function GlassShape({ geometry, position, scale = 1, color = GREEN, speed = 1.2 }) {
+function GlassShape({ geometry, position, scale = 1, color = H.accent, speed = 1.2 }) {
   return (
     <Float speed={speed} rotationIntensity={1.2} floatIntensity={1.4}>
       <mesh position={position} scale={scale}>
@@ -24,19 +24,19 @@ function GlassShape({ geometry, position, scale = 1, color = GREEN, speed = 1.2 
 }
 
 export function FloatingShapes({ dark = false, density = 1 }) {
-  const c = dark ? '#3EE0B5' : GREEN;
+  const c = dark ? H.mint : H.accent;
   const shapes = [
     [<icosahedronGeometry key="g" args={[0.7, 0]} />, [-6, 3.4, -1.5], 0.7, c],
-    [<torusGeometry key="g" args={[0.55, 0.2, 24, 64]} />, [5, -2.3, -0.5], 0.9, TEAL],
+    [<torusGeometry key="g" args={[0.55, 0.2, 24, 64]} />, [5, -2.3, -0.5], 0.9, H.teal],
     [<octahedronGeometry key="g" args={[0.6, 0]} />, [1.4, 3, -2.5], 0.7, c],
-    [<dodecahedronGeometry key="g" args={[0.5, 0]} />, [-5.8, -3.4, -1.5], 0.7, TEAL],
+    [<dodecahedronGeometry key="g" args={[0.5, 0]} />, [-5.8, -3.4, -1.5], 0.7, H.teal],
     [<torusKnotGeometry key="g" args={[0.35, 0.12, 96, 12]} />, [5.4, 2.6, -3], 0.8, c],
   ].slice(0, Math.max(2, Math.round(5 * density)));
   return (
     <Scene camera={{ position: [0, 0, 7], fov: 50 }}>
       <ambientLight intensity={0.8} />
       <directionalLight position={[4, 6, 5]} intensity={1.4} />
-      <pointLight position={[-4, -2, 3]} intensity={6} color={GREEN} />
+      <pointLight position={[-4, -2, 3]} intensity={6} color={H.accent} />
       {shapes.map(([geo, pos, s, col], i) => <GlassShape key={i} geometry={geo} position={pos} scale={s} color={col} speed={1 + i * 0.25} />)}
       <Sparkles count={40} scale={[10, 6, 4]} size={2.2} speed={0.4} color={c} opacity={0.6} />
     </Scene>
@@ -52,8 +52,8 @@ function ConvergingPoints({ count = 1400 }) {
     const o = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const clusters = [[-3, 1.5, 0], [-1, -1.8, 0.5], [2.8, 1.8, -0.5], [3, -1.4, 0], [0, 2.4, -1]];
-    const palette = ['#F59E0B', '#60A5FA', '#A78BFA', '#F472B6', '#94A3B8'].map((h) => new THREE.Color(h));
-    const green = new THREE.Color(GREEN);
+    const palette = [H.amber, H.blue, H.violet, H.pink, H.slate].map((h) => new THREE.Color(h));
+    const green = new THREE.Color(H.accent);
     for (let i = 0; i < count; i += 1) {
       const k = i % clusters.length;
       const [cx, cy, cz] = clusters[k];
@@ -74,7 +74,7 @@ function ConvergingPoints({ count = 1400 }) {
   }, [count]);
   const positions = useMemo(() => scattered.slice(), [scattered]);
   const base = useMemo(() => colors.slice(), [colors]);
-  const green = useMemo(() => new THREE.Color(GREEN), []);
+  const green = useMemo(() => new THREE.Color(H.accent), []);
 
   useFrame((state, delta) => {
     if (!ref.current) return;
@@ -109,8 +109,9 @@ function ConvergingPoints({ count = 1400 }) {
 }
 
 export function ConvergeScene() {
+  const tx = useContent(pageCopy, 'convergeScene');
   return (
-    <Scene camera={{ position: [0, 0, 7.5], fov: 45 }} label="Animation: scattered data points converging into one governed sphere">
+    <Scene camera={{ position: [0, 0, 7.5], fov: 45 }} label={tx.animationScatteredDataPoints}>
       <ConvergingPoints />
     </Scene>
   );
@@ -144,25 +145,26 @@ function Core() {
     <group>
       <mesh ref={ref}>
         <icosahedronGeometry args={[0.8, 1]} />
-        <meshStandardMaterial color={GREEN} emissive={TEAL} emissiveIntensity={0.35} roughness={0.2} metalness={0.4} flatShading />
+        <meshStandardMaterial color={H.accent} emissive={H.teal} emissiveIntensity={0.35} roughness={0.2} metalness={0.4} flatShading />
       </mesh>
       <mesh scale={1.25}>
         <icosahedronGeometry args={[0.8, 1]} />
-        <meshBasicMaterial color={GREEN} wireframe transparent opacity={0.25} />
+        <meshBasicMaterial color={H.accent} wireframe transparent opacity={0.25} />
       </mesh>
     </group>
   );
 }
 
 export function EcosystemScene() {
+  const tx = useContent(pageCopy, 'ecosystemScene');
   return (
-    <Scene camera={{ position: [0, 0.6, 6], fov: 45 }} label="Animation: the GreOn data core with three applications orbiting it">
+    <Scene camera={{ position: [0, 0.6, 6], fov: 45 }} label={tx.animationTheGreonData}>
       <ambientLight intensity={0.7} />
       <directionalLight position={[3, 5, 4]} intensity={1.5} />
-      <pointLight position={[0, 0, 0]} intensity={8} color={GREEN} />
+      <pointLight position={[0, 0, 0]} intensity={8} color={H.accent} />
       <Core />
       {APP_COLORS.map((c, i) => <Orbiter key={c} radius={1.7 + i * 0.55} speed={0.5 - i * 0.1} color={c} offset={i * 2.1} tilt={0.35 + i * 0.25} />)}
-      <Sparkles count={50} scale={[7, 4, 4]} size={2} speed={0.3} color={GREEN} opacity={0.5} />
+      <Sparkles count={50} scale={[7, 4, 4]} size={2} speed={0.3} color={H.accent} opacity={0.5} />
     </Scene>
   );
 }
@@ -186,19 +188,19 @@ function FlowPipe({ steps = 5 }) {
   const nodes = useMemo(() => Array.from({ length: steps }, (_, i) => curve.getPointAt(i / (steps - 1))), [curve, steps]);
   return (
     <group>
-      <Line points={pts} color={GREEN} lineWidth={2} transparent opacity={0.5} />
+      <Line points={pts} color={H.accent} lineWidth={2} transparent opacity={0.5} />
       {nodes.map((p, i) => (
         <Float key={i} speed={1.5} rotationIntensity={0.6} floatIntensity={0.4}>
           <mesh position={p}>
             <octahedronGeometry args={[0.32, 0]} />
-            <meshStandardMaterial color={GREEN} emissive={GREEN} emissiveIntensity={0.45} roughness={0.2} metalness={0.3} />
+            <meshStandardMaterial color={H.accent} emissive={H.accent} emissiveIntensity={0.45} roughness={0.2} metalness={0.3} />
           </mesh>
         </Float>
       ))}
       {Array.from({ length: 22 }, (_, i) => (
         <mesh key={i} ref={(m) => { packets.current[i] = m; }}>
           <sphereGeometry args={[0.07, 12, 12]} />
-          <meshBasicMaterial color={i % 3 === 0 ? '#FFFFFF' : '#7BE7C9'} />
+          <meshBasicMaterial color={i % 3 === 0 ? '#FFFFFF' : H.mintText} />
         </mesh>
       ))}
     </group>
@@ -206,12 +208,13 @@ function FlowPipe({ steps = 5 }) {
 }
 
 export function ConnectScene() {
+  const tx = useContent(pageCopy, 'connectScene');
   return (
-    <Scene camera={{ position: [0, 0, 6.5], fov: 50 }} label="Animation: data packets flowing through capture, validate, govern, analyse and act">
+    <Scene camera={{ position: [0, 0, 6.5], fov: 50 }} label={tx.animationDataPacketsFlowing}>
       <ambientLight intensity={0.6} />
       <directionalLight position={[2, 4, 5]} intensity={1.2} />
       <FlowPipe />
-      <Sparkles count={60} scale={[10, 4, 3]} size={2} speed={0.5} color="#7BE7C9" opacity={0.6} />
+      <Sparkles count={60} scale={[10, 4, 3]} size={2} speed={0.5} color={H.mintText} opacity={0.6} />
     </Scene>
   );
 }
@@ -222,9 +225,9 @@ function Lattice() {
   useFrame((_, d) => { ref.current.rotation.y += d * 0.08; ref.current.rotation.x += d * 0.03; });
   return (
     <group ref={ref}>
-      <mesh><dodecahedronGeometry args={[2.4, 0]} /><meshBasicMaterial color={GREEN} wireframe transparent opacity={0.22} /></mesh>
-      <mesh><icosahedronGeometry args={[1.6, 0]} /><meshBasicMaterial color={TEAL} wireframe transparent opacity={0.28} /></mesh>
-      <mesh><octahedronGeometry args={[0.9, 0]} /><meshStandardMaterial color={GREEN} emissive={GREEN} emissiveIntensity={0.3} flatShading /></mesh>
+      <mesh><dodecahedronGeometry args={[2.4, 0]} /><meshBasicMaterial color={H.accent} wireframe transparent opacity={0.22} /></mesh>
+      <mesh><icosahedronGeometry args={[1.6, 0]} /><meshBasicMaterial color={H.teal} wireframe transparent opacity={0.28} /></mesh>
+      <mesh><octahedronGeometry args={[0.9, 0]} /><meshStandardMaterial color={H.accent} emissive={H.accent} emissiveIntensity={0.3} flatShading /></mesh>
     </group>
   );
 }
@@ -263,7 +266,7 @@ function Wave({ w = 70, h = 34 }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" count={w * h} array={positions} itemSize={3} />
       </bufferGeometry>
-      <pointsMaterial size={0.045} color="#3EE0B5" transparent opacity={0.75} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.045} color={H.mint} transparent opacity={0.75} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
@@ -294,12 +297,12 @@ function Molecule({ color }) {
   const bond = (x) => (
     <mesh position={[x / 2, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
       <cylinderGeometry args={[0.08, 0.08, Math.abs(x), 16]} />
-      <meshStandardMaterial color="#CFE9E2" roughness={0.3} />
+      <meshStandardMaterial color={turned('#CFE9E2')} roughness={0.3} />
     </mesh>
   );
   return (
     <Spin speed={0.7}>
-      <mesh><sphereGeometry args={[0.55, 48, 48]} /><meshStandardMaterial color="#2B3A37" roughness={0.25} metalness={0.4} /></mesh>
+      <mesh><sphereGeometry args={[0.55, 48, 48]} /><meshStandardMaterial color={turned('#2B3A37')} roughness={0.25} metalness={0.4} /></mesh>
       {[-1.25, 1.25].map((x) => (
         <group key={x}>
           {bond(x)}
@@ -312,7 +315,7 @@ function Molecule({ color }) {
 }
 
 function Links({ color }) {
-  const cols = [color, '#4FC3C7', '#7FA8F0'];
+  const cols = [color, H.aqua, H.sky];
   return (
     <Spin speed={0.45} tilt={0.35}>
       {cols.map((c, i) => (
@@ -338,7 +341,7 @@ function Island({ color }) {
           {trees.map(([x, z], i) => (
             <group key={i} position={[x, 0.18, z]} scale={0.8 + (i % 3) * 0.15}>
               <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.04, 0.05, 0.25, 6]} /><meshStandardMaterial color="#6B5B4B" /></mesh>
-              <mesh position={[0, 0.45, 0]}><coneGeometry args={[0.22, 0.55, 7]} /><meshStandardMaterial color={i % 2 ? '#1AC99F' : '#0E9A78'} flatShading /></mesh>
+              <mesh position={[0, 0.45, 0]}><coneGeometry args={[0.22, 0.55, 7]} /><meshStandardMaterial color={i % 2 ? H.accent : H.accentDark} flatShading /></mesh>
             </group>
           ))}
         </group>
@@ -347,7 +350,7 @@ function Island({ color }) {
   );
 }
 
-export function ProductEmblem({ variant = 'carbon', color = GREEN }) {
+export function ProductEmblem({ variant = 'carbon', color = H.accent }) {
   const Body = variant === 'esg' ? Links : variant === 'project' ? Island : Molecule;
   return (
     <Scene camera={{ position: [0, 0.3, 4.6], fov: 45 }}>
@@ -364,7 +367,7 @@ export function ProductEmblem({ variant = 'carbon', color = GREEN }) {
 // Left: operational sources (meter, sensor, ERP doc, fleet). Packets travel
 // to a spinning validation core, turn green, and flow on into a holographic
 // dashboard whose bars keep rising — "Capture → Validate → Govern → Analyse → Act".
-const SOURCE_COLORS = ['#F59E0B', '#60A5FA', '#A78BFA', '#F472B6'];
+const SOURCE_COLORS = live(() => [H.amber, H.blue, H.violet, H.pink]);
 
 function SourceNode({ position, color, kind }) {
   const ref = useRef();
@@ -392,10 +395,10 @@ function ValidationCore() {
   });
   return (
     <group>
-      <mesh ref={a}><icosahedronGeometry args={[0.55, 0]} /><meshStandardMaterial color="#1AC99F" emissive="#1AC99F" emissiveIntensity={0.6} roughness={0.15} metalness={0.5} flatShading /></mesh>
-      <mesh ref={b}><torusGeometry args={[0.95, 0.035, 12, 96]} /><meshStandardMaterial color="#7BE7C9" emissive="#3EE0B5" emissiveIntensity={0.8} /></mesh>
-      <mesh ref={c} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[1.25, 0.012, 8, 96]} /><meshBasicMaterial color="#3EE0B5" transparent opacity={0.5} /></mesh>
-      <pointLight intensity={10} color="#1AC99F" distance={5} />
+      <mesh ref={a}><icosahedronGeometry args={[0.55, 0]} /><meshStandardMaterial color={H.accent} emissive={H.accent} emissiveIntensity={0.6} roughness={0.15} metalness={0.5} flatShading /></mesh>
+      <mesh ref={b}><torusGeometry args={[0.95, 0.035, 12, 96]} /><meshStandardMaterial color={H.mintText} emissive={H.mint} emissiveIntensity={0.8} /></mesh>
+      <mesh ref={c} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[1.25, 0.012, 8, 96]} /><meshBasicMaterial color={H.mint} transparent opacity={0.5} /></mesh>
+      <pointLight intensity={10} color={H.accent} distance={5} />
     </group>
   );
 }
@@ -413,15 +416,15 @@ function Dashboard({ position }) {
   return (
     <Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.4}>
       <group position={position} rotation={[0, -0.45, 0]}>
-        <mesh><planeGeometry args={[1.9, 1.45]} /><meshBasicMaterial color="#0B4A40" transparent opacity={0.55} side={THREE.DoubleSide} /></mesh>
-        <mesh position={[0, 0, 0.001]}><planeGeometry args={[1.9, 1.45]} /><meshBasicMaterial color="#3EE0B5" wireframe transparent opacity={0.15} /></mesh>
+        <mesh><planeGeometry args={[1.9, 1.45]} /><meshBasicMaterial color={H.dark2} transparent opacity={0.55} side={THREE.DoubleSide} /></mesh>
+        <mesh position={[0, 0, 0.001]}><planeGeometry args={[1.9, 1.45]} /><meshBasicMaterial color={H.mint} wireframe transparent opacity={0.15} /></mesh>
         {[0, 1, 2, 3, 4].map((i) => (
           <mesh key={i} ref={(m) => { bars.current[i] = m; }} position={[-0.68 + i * 0.34, -0.3, 0.05]}>
             <boxGeometry args={[0.2, 0.5, 0.06]} />
-            <meshStandardMaterial color={i === 4 ? '#FFFFFF' : '#3EE0B5'} emissive="#1AC99F" emissiveIntensity={0.5} />
+            <meshStandardMaterial color={i === 4 ? '#FFFFFF' : H.mint} emissive={H.accent} emissiveIntensity={0.5} />
           </mesh>
         ))}
-        <mesh position={[0, 0.55, 0.05]}><boxGeometry args={[1.4, 0.06, 0.02]} /><meshBasicMaterial color="#7BE7C9" /></mesh>
+        <mesh position={[0, 0.55, 0.05]}><boxGeometry args={[1.4, 0.06, 0.02]} /><meshBasicMaterial color={H.mintText} /></mesh>
       </group>
     </Float>
   );
@@ -433,7 +436,7 @@ function Packets({ sources, core, out }) {
   const curveOut = useMemo(() => new THREE.QuadraticBezierCurve3(new THREE.Vector3(...core), new THREE.Vector3((core[0] + out[0]) / 2, 0.6, 0.4), new THREE.Vector3(...out)), [core, out]);
   const N = 28;
   const meta = useMemo(() => Array.from({ length: N }, (_, i) => ({ src: i % sources.length, offset: i / N })), [sources.length]);
-  const green = useMemo(() => new THREE.Color('#3EE0B5'), []);
+  const green = useMemo(() => new THREE.Color(H.mint), []);
   useFrame((s) => {
     refs.current.forEach((m, i) => {
       if (!m) return;
@@ -451,7 +454,7 @@ function Packets({ sources, core, out }) {
   return (
     <group>
       {curvesIn.map((c, i) => <Line key={i} points={c.getPoints(40)} color={SOURCE_COLORS[i]} lineWidth={1} transparent opacity={0.35} />)}
-      <Line points={curveOut.getPoints(40)} color="#3EE0B5" lineWidth={1.5} transparent opacity={0.5} />
+      <Line points={curveOut.getPoints(40)} color={H.mint} lineWidth={1.5} transparent opacity={0.5} />
       {meta.map((_, i) => (
         <mesh key={i} ref={(m) => { refs.current[i] = m; }}>
           <sphereGeometry args={[0.055, 10, 10]} />
@@ -470,11 +473,12 @@ function FitWidth({ width, children }) {
 }
 
 export function ConnectFlowScene() {
+  const tx = useContent(pageCopy, 'connectFlowScene');
   const sources = [[-3.6, 1.35, 0], [-3.9, 0.45, 0.2], [-3.9, -0.45, 0.2], [-3.6, -1.35, 0]];
   const core = [0, 0, 0];
   const out = [3.4, 0, 0];
   return (
-    <Scene camera={{ position: [0, 0.4, 7], fov: 48 }} label="Animation: data from meters, sensors, ERP files and fleets flows into GreOn, is validated, and feeds a live dashboard">
+    <Scene camera={{ position: [0, 0.4, 7], fov: 48 }} label={tx.animationDataFromMeters}>
       <ambientLight intensity={0.55} />
       <directionalLight position={[2, 4, 5]} intensity={1.3} />
       <FitWidth width={9.6}>
@@ -483,7 +487,7 @@ export function ConnectFlowScene() {
         <Dashboard position={out} />
         <Packets sources={sources} core={core} out={[out[0] - 0.9, out[1], out[2] + 0.2]} />
       </FitWidth>
-      <Sparkles count={70} scale={[10, 4, 3]} size={2} speed={0.4} color="#7BE7C9" opacity={0.55} />
+      <Sparkles count={70} scale={[10, 4, 3]} size={2} speed={0.4} color={H.mintText} opacity={0.55} />
     </Scene>
   );
 }
@@ -500,7 +504,7 @@ function AdvisoryPath({ steps = 4 }) {
     const span = steps > 1 ? i / (steps - 1) : 0;
     return new THREE.Vector3(-1.7 + span * 3.4, -1.05 + span * 2.1, i % 2 ? -0.45 : 0.35);
   }), [steps]);
-  const cols = ['#60A5FA', '#A78BFA', '#1AC99F', '#3EE0B5'];
+  const cols = [H.blue, H.violet, H.accent, H.mint];
   useFrame((s) => {
     const t = (s.clock.elapsedTime * 0.55) % steps;
     const i = Math.floor(t);
@@ -521,7 +525,7 @@ function AdvisoryPath({ steps = 4 }) {
   });
   return (
     <group ref={group}>
-      <Line points={pts.map((p) => [p.x, p.y + 0.13, p.z])} color="#1AC99F" lineWidth={2} dashed dashSize={0.12} gapSize={0.08} transparent opacity={0.7} />
+      <Line points={pts.map((p) => [p.x, p.y + 0.13, p.z])} color={H.accent} lineWidth={2} dashed dashSize={0.12} gapSize={0.08} transparent opacity={0.7} />
       {pts.map((p, i) => (
         <Float key={i} speed={1.4} rotationIntensity={0.08} floatIntensity={0.25}>
           <group position={p}>
@@ -530,20 +534,21 @@ function AdvisoryPath({ steps = 4 }) {
           </group>
         </Float>
       ))}
-      <mesh ref={orb}><sphereGeometry args={[0.18, 32, 32]} /><meshStandardMaterial color="#ffffff" emissive="#3EE0B5" emissiveIntensity={1.2} /></mesh>
-      <mesh ref={pulse} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.4, 0.46, 40]} /><meshBasicMaterial color="#1AC99F" transparent opacity={0.6} side={THREE.DoubleSide} /></mesh>
+      <mesh ref={orb}><sphereGeometry args={[0.18, 32, 32]} /><meshStandardMaterial color="#ffffff" emissive={H.mint} emissiveIntensity={1.2} /></mesh>
+      <mesh ref={pulse} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.4, 0.46, 40]} /><meshBasicMaterial color={H.accent} transparent opacity={0.6} side={THREE.DoubleSide} /></mesh>
     </group>
   );
 }
 
 export function AdvisoryScene() {
+  const tx = useContent(pageCopy, 'advisoryScene');
   return (
-    <Scene camera={{ position: [0, 0.1, 7], fov: 45 }} label="Animation: a guide moves up four platforms — assess, plan, deliver, enable">
+    <Scene camera={{ position: [0, 0.1, 7], fov: 45 }} label={tx.animationAGuideMoves}>
       <ambientLight intensity={0.8} />
       <directionalLight position={[3, 5, 4]} intensity={1.5} />
-      <pointLight position={[-2, 2, 2]} intensity={6} color="#1AC99F" />
+      <pointLight position={[-2, 2, 2]} intensity={6} color={H.accent} />
       <FitWidth width={5.6}><AdvisoryPath /></FitWidth>
-      <Sparkles count={40} scale={[6, 4, 3]} size={2} speed={0.4} color="#1AC99F" opacity={0.55} />
+      <Sparkles count={40} scale={[6, 4, 3]} size={2} speed={0.4} color={H.accent} opacity={0.55} />
     </Scene>
   );
 }
@@ -568,38 +573,39 @@ function Compass({ index = 0, count = 8 }) {
   return (
     <group rotation={[1.05, 0, 0]}>
       {/* dial (tilted toward the viewer) */}
-      <mesh><cylinderGeometry args={[1.75, 1.75, 0.08, 64]} /><meshStandardMaterial color="#F2FBF8" roughness={0.35} metalness={0.1} transparent opacity={0.85} /></mesh>
+      <mesh><cylinderGeometry args={[1.75, 1.75, 0.08, 64]} /><meshStandardMaterial color={H.heroEnd} roughness={0.35} metalness={0.1} transparent opacity={0.85} /></mesh>
       <group rotation={[Math.PI / 2, 0, 0]}>
-        <mesh position={[0, 0, -0.05]}><torusGeometry args={[1.78, 0.06, 16, 96]} /><meshStandardMaterial color="#1AC99F" emissive="#0E9A78" emissiveIntensity={0.3} metalness={0.5} roughness={0.25} /></mesh>
+        <mesh position={[0, 0, -0.05]}><torusGeometry args={[1.78, 0.06, 16, 96]} /><meshStandardMaterial color={H.accent} emissive={H.accentDark} emissiveIntensity={0.3} metalness={0.5} roughness={0.25} /></mesh>
         <group ref={ringA} position={[0, 0, -0.06]}>
           {ticks.map((a, i) => (
             <mesh key={i} position={[Math.sin(a) * 1.45, Math.cos(a) * 1.45, 0]} rotation={[0, 0, -a]}>
               <boxGeometry args={[i === index ? 0.12 : 0.06, i === index ? 0.32 : 0.2, 0.04]} />
-              <meshStandardMaterial color={i === index ? '#1AC99F' : '#9DB8B1'} emissive={i === index ? '#1AC99F' : '#000'} emissiveIntensity={i === index ? 0.8 : 0} />
+              <meshStandardMaterial color={i === index ? H.accent : turned('#9DB8B1')} emissive={i === index ? H.accent : '#000'} emissiveIntensity={i === index ? 0.8 : 0} />
             </mesh>
           ))}
         </group>
         {/* needle */}
         <group ref={needle} position={[0, 0, -0.14]}>
-          <mesh position={[0, 0.55, 0]}><coneGeometry args={[0.16, 1.1, 4]} /><meshStandardMaterial color="#1AC99F" emissive="#1AC99F" emissiveIntensity={0.5} flatShading /></mesh>
-          <mesh position={[0, -0.4, 0]} rotation={[0, 0, Math.PI]}><coneGeometry args={[0.12, 0.8, 4]} /><meshStandardMaterial color="#2B3A37" flatShading /></mesh>
+          <mesh position={[0, 0.55, 0]}><coneGeometry args={[0.16, 1.1, 4]} /><meshStandardMaterial color={H.accent} emissive={H.accent} emissiveIntensity={0.5} flatShading /></mesh>
+          <mesh position={[0, -0.4, 0]} rotation={[0, 0, Math.PI]}><coneGeometry args={[0.12, 0.8, 4]} /><meshStandardMaterial color={turned('#2B3A37')} flatShading /></mesh>
           <mesh><sphereGeometry args={[0.15, 24, 24]} /><meshStandardMaterial color="#ffffff" metalness={0.6} roughness={0.2} /></mesh>
         </group>
       </group>
       {/* gyroscope ring */}
-      <mesh ref={ringB} position={[0, 0.35, 0]}><torusGeometry args={[2.15, 0.015, 8, 128]} /><meshBasicMaterial color="#1AC99F" transparent opacity={0.45} /></mesh>
+      <mesh ref={ringB} position={[0, 0.35, 0]}><torusGeometry args={[2.15, 0.015, 8, 128]} /><meshBasicMaterial color={H.accent} transparent opacity={0.45} /></mesh>
     </group>
   );
 }
 
 export function CompassScene({ index = 0, count = 8 }) {
+  const tx = useContent(pageCopy, 'compassScene');
   return (
-    <Scene camera={{ position: [0, 0.1, 6.4], fov: 45 }} label="Animation: a compass needle points to the statement you chose">
+    <Scene camera={{ position: [0, 0.1, 6.4], fov: 45 }} label={tx.animationACompassNeedle}>
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 5, 4]} intensity={1.6} />
-      <pointLight position={[0, 1.5, 1.5]} intensity={6} color="#1AC99F" />
+      <pointLight position={[0, 1.5, 1.5]} intensity={6} color={H.accent} />
       <FitWidth width={4.8}><Compass index={index} count={count} /></FitWidth>
-      <Sparkles count={30} scale={[5, 3, 3]} size={2} speed={0.4} color="#1AC99F" opacity={0.5} />
+      <Sparkles count={30} scale={[5, 3, 3]} size={2} speed={0.4} color={H.accent} opacity={0.5} />
     </Scene>
   );
 }
@@ -644,31 +650,32 @@ function WorkGlobeBody({ points = [], active = 0 }) {
   });
   return (
     <group ref={globe}>
-      <mesh><sphereGeometry args={[R * 0.995, 48, 48]} /><meshStandardMaterial color="#E9F8F3" transparent opacity={0.55} roughness={0.6} /></mesh>
-      {graticule.map((pts, i) => <Line key={i} points={pts} color="#1AC99F" lineWidth={0.8} transparent opacity={0.35} />)}
+      <mesh><sphereGeometry args={[R * 0.995, 48, 48]} /><meshStandardMaterial color={turned('#E9F8F3')} transparent opacity={0.55} roughness={0.6} /></mesh>
+      {graticule.map((pts, i) => <Line key={i} points={pts} color={H.accent} lineWidth={0.8} transparent opacity={0.35} />)}
       {pins.map((p, i) => {
         const on = i === active;
         const [x, y, z] = p.xyz;
         const out = toXYZ(p.lat, p.lng, R + (on ? 0.32 : 0.2));
         return (
           <group key={i}>
-            <Line points={[[x, y, z], out]} color={on ? '#E5484D' : '#0E9A78'} lineWidth={on ? 2.2 : 1.4} />
-            <mesh position={out}><sphereGeometry args={[on ? 0.085 : 0.055, 20, 20]} /><meshStandardMaterial color={on ? '#E5484D' : '#0E9A78'} emissive={on ? '#E5484D' : '#0E9A78'} emissiveIntensity={on ? 0.8 : 0.3} /></mesh>
+            <Line points={[[x, y, z], out]} color={on ? H.danger : H.accentDark} lineWidth={on ? 2.2 : 1.4} />
+            <mesh position={out}><sphereGeometry args={[on ? 0.085 : 0.055, 20, 20]} /><meshStandardMaterial color={on ? H.danger : H.accentDark} emissive={on ? H.danger : H.accentDark} emissiveIntensity={on ? 0.8 : 0.3} /></mesh>
           </group>
         );
       })}
-      <mesh ref={pulse}><ringGeometry args={[0.07, 0.1, 32]} /><meshBasicMaterial color="#E5484D" transparent opacity={0.8} side={THREE.DoubleSide} /></mesh>
+      <mesh ref={pulse}><ringGeometry args={[0.07, 0.1, 32]} /><meshBasicMaterial color={H.danger} transparent opacity={0.8} side={THREE.DoubleSide} /></mesh>
     </group>
   );
 }
 
 export function WorkGlobeScene({ points = [], active = 0 }) {
+  const tx = useContent(pageCopy, 'workGlobeScene');
   return (
-    <Scene camera={{ position: [0, 0, 6.2], fov: 45 }} label="Animation: a globe turns to show where each selected project is">
+    <Scene camera={{ position: [0, 0, 6.2], fov: 45 }} label={tx.animationAGlobeTurns}>
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 3, 5]} intensity={1.2} />
       <FitWidth width={3.8}><WorkGlobeBody points={points} active={active} /></FitWidth>
-      <Sparkles count={30} scale={[5, 4, 3]} size={2} speed={0.3} color="#1AC99F" opacity={0.5} />
+      <Sparkles count={30} scale={[5, 4, 3]} size={2} speed={0.3} color={H.accent} opacity={0.5} />
     </Scene>
   );
 }
@@ -677,7 +684,7 @@ export function WorkGlobeScene({ points = [], active = 0 }) {
 // Each category is a tilted orbit; each framework is a node coloured by how
 // GreOn works with it. Hovering a category brightens its orbit; choosing a
 // relationship (Software / Advisory / …) lights up only those nodes.
-export const REL_COLORS = { Software: '#1AC99F', Advisory: '#2E8B8B', Methodology: '#7FA8F0', Readiness: '#E3A03A', '': '#9DB8B1' };
+export const REL_COLORS = live(() => ({ Software: H.accent, Advisory: H.teal, Methodology: H.sky, Readiness: '#E3A03A', '': turned('#9DB8B1') }));
 
 function Orbit({ radius, tilt, spin, nodes, dim, highlightRel, speed }) {
   const ref = useRef();
@@ -686,7 +693,7 @@ function Orbit({ radius, tilt, spin, nodes, dim, highlightRel, speed }) {
     <group rotation={[tilt, 0, spin]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius, dim ? 0.006 : 0.014, 8, 160]} />
-        <meshBasicMaterial color="#1AC99F" transparent opacity={dim ? 0.15 : 0.6} />
+        <meshBasicMaterial color={H.accent} transparent opacity={dim ? 0.15 : 0.6} />
       </mesh>
       <group ref={ref}>
         {nodes.map((rel, i) => {
@@ -710,19 +717,20 @@ function ConstellationCore() {
   useFrame((s, d) => { if (ref.current) { ref.current.rotation.y += d * 0.5; ref.current.rotation.x = Math.sin(s.clock.elapsedTime * 0.6) * 0.3; } });
   return (
     <group ref={ref}>
-      <mesh><octahedronGeometry args={[0.42, 0]} /><meshStandardMaterial color="#1AC99F" emissive="#0E9A78" emissiveIntensity={0.5} metalness={0.4} roughness={0.2} flatShading /></mesh>
-      <mesh scale={1.5}><octahedronGeometry args={[0.42, 0]} /><meshBasicMaterial color="#1AC99F" wireframe transparent opacity={0.3} /></mesh>
+      <mesh><octahedronGeometry args={[0.42, 0]} /><meshStandardMaterial color={H.accent} emissive={H.accentDark} emissiveIntensity={0.5} metalness={0.4} roughness={0.2} flatShading /></mesh>
+      <mesh scale={1.5}><octahedronGeometry args={[0.42, 0]} /><meshBasicMaterial color={H.accent} wireframe transparent opacity={0.3} /></mesh>
     </group>
   );
 }
 
 export function StandardsScene({ groups = [], activeGroup = -1, activeRel = '' }) {
+  const tx = useContent(pageCopy, 'standardsScene');
   const tilts = [0.45, -0.35, 0.9, -0.8, 0.2, -0.6];
   return (
-    <Scene camera={{ position: [0, 0.4, 6.6], fov: 45 }} label="Animation: frameworks orbit the GreOn core, one ring per category">
+    <Scene camera={{ position: [0, 0.4, 6.6], fov: 45 }} label={tx.animationFrameworksOrbitThe}>
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 4, 5]} intensity={1.3} />
-      <pointLight position={[0, 0, 0]} intensity={6} color="#1AC99F" />
+      <pointLight position={[0, 0, 0]} intensity={6} color={H.accent} />
       <FitWidth width={5.4}>
         <ConstellationCore />
         {groups.map((g, i) => (
@@ -730,7 +738,7 @@ export function StandardsScene({ groups = [], activeGroup = -1, activeRel = '' }
             nodes={g.rels} dim={activeGroup >= 0 && activeGroup !== i} highlightRel={activeRel} speed={0.12 + (i % 2 ? -0.05 : 0.04) * (i + 1)} />
         ))}
       </FitWidth>
-      <Sparkles count={40} scale={[6, 4, 4]} size={2} speed={0.3} color="#1AC99F" opacity={0.5} />
+      <Sparkles count={40} scale={[6, 4, 4]} size={2} speed={0.3} color={H.accent} opacity={0.5} />
     </Scene>
   );
 }
@@ -755,7 +763,7 @@ function Page({ index, total, color }) {
       {/* text lines */}
       <group ref={lines}>
         {[0.25, 0.1, -0.05, -0.2, -0.35, -0.5].map((y, i) => (
-          <mesh key={i} position={[i === 5 ? -0.2 : 0, y, 0.02]}><boxGeometry args={[i === 5 ? 0.7 : 1.1, 0.045, 0.005]} /><meshBasicMaterial color="#CFE3DD" /></mesh>
+          <mesh key={i} position={[i === 5 ? -0.2 : 0, y, 0.02]}><boxGeometry args={[i === 5 ? 0.7 : 1.1, 0.045, 0.005]} /><meshBasicMaterial color={turned('#CFE3DD')} /></mesh>
         ))}
       </group>
     </group>
@@ -763,18 +771,19 @@ function Page({ index, total, color }) {
 }
 
 export function PagesScene() {
-  const cols = ['#7FA8F0', '#2E8B8B', '#1AC99F'];
+  const tx = useContent(pageCopy, 'pagesScene');
+  const cols = [H.sky, H.teal, H.accent];
   return (
-    <Scene camera={{ position: [0, 0.1, 4.1], fov: 45 }} label="Animation: a stack of article pages fanning open">
+    <Scene camera={{ position: [0, 0.1, 4.1], fov: 45 }} label={tx.animationAStackOf}>
       <ambientLight intensity={0.9} />
       <directionalLight position={[2, 4, 5]} intensity={1.4} />
-      <pointLight position={[-2, -1, 3]} intensity={5} color="#1AC99F" />
+      <pointLight position={[-2, -1, 3]} intensity={5} color={H.accent} />
       <FitWidth width={4}>
         <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.5}>
           {cols.map((c, i) => <Page key={i} index={i} total={cols.length} color={c} />)}
         </Float>
       </FitWidth>
-      <Sparkles count={35} scale={[5, 3.5, 3]} size={2.2} speed={0.4} color="#1AC99F" opacity={0.6} />
+      <Sparkles count={35} scale={[5, 3.5, 3]} size={2.2} speed={0.4} color={H.accent} opacity={0.6} />
     </Scene>
   );
 }
@@ -824,7 +833,7 @@ function CountryOutlines() {
   if (!geo) return null;
   return (
     <lineSegments geometry={geo}>
-      <lineBasicMaterial color="#0E9A78" transparent opacity={0.75} />
+      <lineBasicMaterial color={H.accentDark} transparent opacity={0.75} />
     </lineSegments>
   );
 }
@@ -841,7 +850,7 @@ function Beacon({ x, z, on }) {
       ring.current.material.opacity = (on ? 0.9 : 0.5) * (1 - k);
     }
   });
-  const c = on ? '#E5484D' : '#1AC99F';
+  const c = on ? H.danger : H.accent;
   return (
     <group position={[x, 0, z]}>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
@@ -877,7 +886,7 @@ function MapArcs({ pts }) {
   });
   return (
     <group>
-      {curves.map((c, i) => <Line key={i} points={c.getPoints(40)} color="#1AC99F" lineWidth={1.4} dashed dashSize={0.06} gapSize={0.04} transparent opacity={0.7} />)}
+      {curves.map((c, i) => <Line key={i} points={c.getPoints(40)} color={H.accent} lineWidth={1.4} dashed dashSize={0.06} gapSize={0.04} transparent opacity={0.7} />)}
       {curves.map((_, i) => (
         <mesh key={`d${i}`} ref={(m) => { dots.current[i] = m; }}><sphereGeometry args={[0.025, 10, 10]} /><meshBasicMaterial color="#ffffff" /></mesh>
       ))}
@@ -906,9 +915,9 @@ function WorldMap({ points = [], active = 0, labels = [] }) {
         {/* map plane + grid */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.012, 0]}>
           <planeGeometry args={[MAP_W * 3, MAP_H * 4]} />
-          <meshBasicMaterial color="#EAF7F2" />
+          <meshBasicMaterial color={turned('#EAF7F2')} />
         </mesh>
-        <gridHelper args={[MAP_W * 3, 72, '#CDEDE3', '#DDF3EC']} scale={[1, 1, (MAP_H * 4) / (MAP_W * 3)]} position={[0, -0.006, 0]} />
+        <gridHelper args={[MAP_W * 3, 72, turned('#CDEDE3'), turned('#DDF3EC')]} scale={[1, 1, (MAP_H * 4) / (MAP_W * 3)]} position={[0, -0.006, 0]} />
         <CountryOutlines />
         <MapArcs pts={pts} />
         {pts.map(([x, z], i) => <Beacon key={i} x={x} z={z} on={i === active} />)}
@@ -923,12 +932,13 @@ function WorldMap({ points = [], active = 0, labels = [] }) {
 }
 
 export function WorldMapScene({ points = [], active = 0, labels = [] }) {
+  const tx = useContent(pageCopy, 'worldMapScene');
   return (
-    <Scene camera={{ position: [0, 0.2, 4.4], fov: 42 }} label="Animation: a world map with a light beacon at each selected project; it zooms to the project you hover">
+    <Scene camera={{ position: [0, 0.2, 4.4], fov: 42 }} label={tx.animationAWorldMap}>
       <ambientLight intensity={1} />
       <directionalLight position={[2, 4, 5]} intensity={1} />
       <WorldMap points={points} active={active} labels={labels} />
-      <Sparkles count={30} scale={[6, 3.5, 2]} size={2} speed={0.3} color="#1AC99F" opacity={0.45} />
+      <Sparkles count={30} scale={[6, 3.5, 2]} size={2} speed={0.3} color={H.accent} opacity={0.45} />
     </Scene>
   );
 }
@@ -996,7 +1006,7 @@ function LandDots() {
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
       // subtle tone variation by latitude
-      c.set('#1AC99F').lerp(new THREE.Color('#2E8B8B'), Math.min(1, Math.abs(y) / (DOT_H / 2)));
+      c.set(H.accent).lerp(new THREE.Color(H.teal), Math.min(1, Math.abs(y) / (DOT_H / 2)));
       m.setColorAt(i, c);
     });
     m.instanceMatrix.needsUpdate = true;
@@ -1023,7 +1033,7 @@ function MapPin({ x, y, on }) {
     }
     if (head.current) head.current.position.z = 0.18 + (on ? Math.sin(t * 3) * 0.03 : 0);
   });
-  const c = on ? '#E5484D' : '#0E9A78';
+  const c = on ? H.danger : H.accentDark;
   return (
     <group position={[x, y, 0.01]}>
       <mesh ref={ring}><ringGeometry args={[0.05, 0.07, 40]} /><meshBasicMaterial color={c} transparent opacity={0.8} side={THREE.DoubleSide} /></mesh>
@@ -1053,8 +1063,8 @@ function DotArcs({ pts }) {
   });
   return (
     <group>
-      {lines.map((p, i) => <Line key={i} points={p}color="#1AC99F" lineWidth={1.6} dashed dashSize={0.07} gapSize={0.05} transparent opacity={0.75} />)}
-      {curves.map((_, i) => <mesh key={`d${i}`} ref={(m) => { dots.current[i] = m; }}><sphereGeometry args={[0.028, 10, 10]} /><meshBasicMaterial color="#2E8B8B" /></mesh>)}
+      {lines.map((p, i) => <Line key={i} points={p}color={H.accent} lineWidth={1.6} dashed dashSize={0.07} gapSize={0.05} transparent opacity={0.75} />)}
+      {curves.map((_, i) => <mesh key={`d${i}`} ref={(m) => { dots.current[i] = m; }}><sphereGeometry args={[0.028, 10, 10]} /><meshBasicMaterial color={H.teal} /></mesh>)}
     </group>
   );
 }
@@ -1082,9 +1092,10 @@ function DotMapRig({ children }) {
 }
 
 export function DotMapScene({ points = [], active = -1, labels = [] }) {
+  const tx = useContent(pageCopy, 'dotMapScene');
   const pts = useMemo(() => points.map((p) => dotXY(p.lat, p.lng)), [points]);
   return (
-    <Scene camera={{ position: [0, 0, 6], fov: 35 }} label="Animation: a dotted world map with a pin at each selected project; the pin for the project you hover turns red">
+    <Scene camera={{ position: [0, 0, 6], fov: 35 }} label={tx.animationADottedWorld}>
       <ambientLight intensity={1} />
       <directionalLight position={[2, 3, 5]} intensity={1} />
       <DotMapRig>
@@ -1105,7 +1116,7 @@ export function DotMapScene({ points = [], active = -1, labels = [] }) {
 // Six hexagonal tiles (one per reason) sit around a central GreOn hex; the
 // cluster turns slowly, tiles breathe, and the active reason's tile rises and
 // glows with a light beam linking it to the core.
-const HEX_COLS = ['#1AC99F', '#22B8A0', '#2E8B8B', '#4FC3C7', '#7FA8F0', '#3EE0B5'];
+const HEX_COLS = live(() => [H.accent, H.sea, H.teal, H.aqua, H.sky, H.mint]);
 
 function HexTile({ angle, radius, color, on, index }) {
   const ref = useRef();
@@ -1152,9 +1163,9 @@ function Honeycomb({ active = 0, count = 6 }) {
         <group ref={core}>
           <mesh rotation={[0, Math.PI / 6, 0]}>
             <cylinderGeometry args={[0.62, 0.62, 0.46, 6]} />
-            <meshStandardMaterial color="#0B4A40" emissive="#1AC99F" emissiveIntensity={0.35} metalness={0.5} roughness={0.2} flatShading />
+            <meshStandardMaterial color={H.dark2} emissive={H.accent} emissiveIntensity={0.35} metalness={0.5} roughness={0.2} flatShading />
           </mesh>
-          <mesh position={[0, 0.5, 0]}><octahedronGeometry args={[0.22, 0]} /><meshStandardMaterial color="#3EE0B5" emissive="#3EE0B5" emissiveIntensity={0.9} flatShading /></mesh>
+          <mesh position={[0, 0.5, 0]}><octahedronGeometry args={[0.22, 0]} /><meshStandardMaterial color={H.mint} emissive={H.mint} emissiveIntensity={0.9} flatShading /></mesh>
         </group>
         {Array.from({ length: n }, (_, i) => (
           <HexTile key={i} index={i} angle={(i / n) * Math.PI * 2 - Math.PI / 2} radius={1.12} color={HEX_COLS[i % HEX_COLS.length]} on={i === active} />
@@ -1165,13 +1176,14 @@ function Honeycomb({ active = 0, count = 6 }) {
 }
 
 export function HoneycombScene({ active = 0, count = 6 }) {
+  const tx = useContent(pageCopy, 'honeycombScene');
   return (
-    <Scene camera={{ position: [0, 0.6, 5.6], fov: 45 }} label="Animation: six hexagon tiles, one per reason, locked around a central GreOn tile">
+    <Scene camera={{ position: [0, 0.6, 5.6], fov: 45 }} label={tx.animationSixHexagonTiles}>
       <ambientLight intensity={0.8} />
       <directionalLight position={[3, 6, 4]} intensity={1.6} />
-      <pointLight position={[0, 2, 0]} intensity={8} color="#1AC99F" />
+      <pointLight position={[0, 2, 0]} intensity={8} color={H.accent} />
       <FitWidth width={3.8}><Honeycomb active={active} count={count} /></FitWidth>
-      <Sparkles count={40} scale={[5, 4, 4]} size={2.2} speed={0.4} color="#1AC99F" opacity={0.55} />
+      <Sparkles count={40} scale={[5, 4, 4]} size={2.2} speed={0.4} color={H.accent} opacity={0.55} />
     </Scene>
   );
 }
@@ -1196,7 +1208,7 @@ function RisingSparks({ count = 260 }) {
   return (
     <points ref={ref}>
       <bufferGeometry><bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} /></bufferGeometry>
-      <pointsMaterial size={0.045} color="#9AF0DA" transparent opacity={0.8} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.045} color={H.mintSoft} transparent opacity={0.8} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
@@ -1221,11 +1233,11 @@ function Portal() {
   });
   return (
     <group ref={rig} position={[0, 0.25, -1.2]}>
-      <mesh ref={outer}><torusGeometry args={[2.3, 0.035, 16, 200]} /><meshStandardMaterial color="#3EE0B5" emissive="#1AC99F" emissiveIntensity={1.1} /></mesh>
-      <mesh ref={inner}><torusGeometry args={[1.85, 0.012, 8, 200]} /><meshBasicMaterial color="#9AF0DA" transparent opacity={0.6} /></mesh>
-      <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[2.75, 0.008, 8, 200]} /><meshBasicMaterial color="#3EE0B5" transparent opacity={0.3} /></mesh>
-      <mesh ref={knot} position={[0, 0, -0.6]}><torusKnotGeometry args={[0.55, 0.14, 160, 16]} /><meshStandardMaterial color="#1AC99F" emissive="#0E9A78" emissiveIntensity={0.5} metalness={0.6} roughness={0.2} transparent opacity={0.35} /></mesh>
-      <pointLight intensity={14} color="#1AC99F" distance={8} />
+      <mesh ref={outer}><torusGeometry args={[2.3, 0.035, 16, 200]} /><meshStandardMaterial color={H.mint} emissive={H.accent} emissiveIntensity={1.1} /></mesh>
+      <mesh ref={inner}><torusGeometry args={[1.85, 0.012, 8, 200]} /><meshBasicMaterial color={H.mintSoft} transparent opacity={0.6} /></mesh>
+      <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[2.75, 0.008, 8, 200]} /><meshBasicMaterial color={H.mint} transparent opacity={0.3} /></mesh>
+      <mesh ref={knot} position={[0, 0, -0.6]}><torusKnotGeometry args={[0.55, 0.14, 160, 16]} /><meshStandardMaterial color={H.accent} emissive={H.accentDark} emissiveIntensity={0.5} metalness={0.6} roughness={0.2} transparent opacity={0.35} /></mesh>
+      <pointLight intensity={14} color={H.accent} distance={8} />
     </group>
   );
 }

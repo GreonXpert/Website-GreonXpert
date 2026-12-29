@@ -2,16 +2,16 @@
 // with JobPosting structured data for each role.
 import CareersPage from '../../components/Careers/CareersPage';
 import { loadJobs } from '../../services/careersService';
+import page from '../../content/careers';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
 
 export const revalidate = 60;
 
-export const metadata = {
-  title: 'Careers',
-  description: 'Join GreOn Xpert and help companies measure, report and reduce carbon. See open roles and apply online.',
-  alternates: { canonical: '/careers' },
-  openGraph: { title: 'Careers | GreOn Xpert', url: `${SITE_URL}/careers` },
-};
+export async function generateMetadata() {
+  const content = contentFor(await loadSite(), page);
+  return seoMeta(content.seo, '/careers', SITE_URL);
+}
 
 const strip = (h = '') => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 

@@ -1,8 +1,15 @@
 import LegalPage from '../../components/Legal/LegalPage';
-import { DPDP } from '../../data/legalContent';
+import page from '../../content/legal';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
+import { SITE_URL } from '../../lib/site';
 
-export const metadata = { title: 'DPDP Act notice', description: 'What personal data the GreOn Xpert website collects, why, and how to use your rights under India’s DPDP Act, 2023.', alternates: { canonical: '/dpdp-notice' } };
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const content = contentFor(await loadSite(), page);
+  return seoMeta(content.docs.dpdp.seo, '/dpdp-notice', SITE_URL);
+}
 
 export default function Page() {
-  return <LegalPage doc={DPDP} />;
+  return <LegalPage name="dpdp" />;
 }

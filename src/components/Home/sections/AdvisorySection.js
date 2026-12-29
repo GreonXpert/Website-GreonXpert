@@ -7,49 +7,32 @@ import { Box, Typography } from '@mui/material';
 import NextLink from 'next/link';
 import { keyframes } from '@emotion/react';
 import { motion, useReducedMotion } from 'framer-motion';
-import CalculateRoundedIcon from '@mui/icons-material/CalculateRounded';
-import AssessmentRoundedIcon from '@mui/icons-material/AssessmentRounded';
-import TrendingDownRoundedIcon from '@mui/icons-material/TrendingDownRounded';
-import ForestRoundedIcon from '@mui/icons-material/ForestRounded';
-import TollRoundedIcon from '@mui/icons-material/TollRounded';
-import SolarPowerRoundedIcon from '@mui/icons-material/SolarPowerRounded';
-import EnergySavingsLeafRoundedIcon from '@mui/icons-material/EnergySavingsLeafRounded';
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
-import SensorsRoundedIcon from '@mui/icons-material/SensorsRounded';
-import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import { T, Section, SectionHeader, ArrowLink, Reveal } from '../common';
 import { EngagementCycle } from './cycle';
+import { iconOf, tint, useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/home';
 
 const nameOf = (s) => (Array.isArray(s.title) && s.title.filter(Boolean).join(' ')) || s.tag || s.key;
 
 // icon per service key (falls back to a briefcase for new services)
-const ICON_BY_KEY = {
-  'carbon-accounting': CalculateRoundedIcon,
-  'esg-reporting': AssessmentRoundedIcon,
-  decarbonisation: TrendingDownRoundedIcon,
-  'carbon-project-development': ForestRoundedIcon,
-  'carbon-credits': TollRoundedIcon,
-  'green-energy': SolarPowerRoundedIcon,
-  'energy-efficiency': EnergySavingsLeafRoundedIcon,
-  'product-carbon-lca': Inventory2RoundedIcon,
-  'iot-monitoring': SensorsRoundedIcon,
-};
-const STEP_COLORS = ['#60A5FA', '#A78BFA', '#1AC99F', '#3EE0B5'];
+
+const STEP_COLORS = ['var(--gx-blue)', 'var(--gx-violet)', 'var(--gx-accent)', 'var(--gx-mint)'];
 
 const flowDash = keyframes`to{background-position:120px 0}`;
 
 function JourneyBar({ steps, active, setActive, setHeld }) {
+  const tx = useContent(pageCopy, 'ui.journeyBar');
   if (!steps.length) return null;
   const pct = steps.length > 1 ? (active / (steps.length - 1)) * 100 : 100;
 
   return (
     <Box sx={{ position: 'relative', mt: { xs: 1, md: 2 }, px: { xs: 0.5, sm: 2 } }} onMouseLeave={() => setHeld(false)}>
       {/* rail + fill */}
-      <Box aria-hidden sx={{ position: 'absolute', top: 21, left: { xs: 26, sm: 40 }, right: { xs: 26, sm: 40 }, height: 4, borderRadius: 2, bgcolor: 'rgba(26,201,159,.14)', overflow: 'hidden' }}>
+      <Box aria-hidden sx={{ position: 'absolute', top: 21, left: { xs: 26, sm: 40 }, right: { xs: 26, sm: 40 }, height: 4, borderRadius: 2, bgcolor: 'rgb(var(--gx-accent-rgb) / .14)', overflow: 'hidden' }}>
         <Box sx={{ height: '100%', width: `${pct}%`, borderRadius: 2, background: `linear-gradient(90deg, ${STEP_COLORS.join(',')})`, transition: 'width .6s cubic-bezier(.22,1,.36,1)' }} />
       </Box>
-      <Box component="ol" aria-label="How we deliver" sx={{ position: 'relative', listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
+      <Box component="ol" aria-label={tx.howWeDeliverAria} sx={{ position: 'relative', listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
         {steps.map((st, i) => {
           const on = i === active;
           const reached = i <= active;
@@ -60,10 +43,10 @@ function JourneyBar({ steps, active, setActive, setHeld }) {
               sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, cursor: 'default', outline: 'none', '&:focus-visible .dot': { outline: `2px solid ${T.accent}`, outlineOffset: 3 } }}>
               <Box className="dot" sx={{
                 width: 46, height: 46, borderRadius: '50%', display: 'grid', placeItems: 'center',
-                bgcolor: reached ? c : '#fff', color: reached ? '#fff' : T.muted,
+                bgcolor: reached ? c : 'var(--gx-card)', color: reached ? 'var(--gx-onDark)' : T.muted,
                 border: `2px solid ${reached ? c : T.lineSolid}`,
                 fontFamily: T.head, fontWeight: 700, fontSize: 15,
-                boxShadow: on ? `0 0 0 8px ${c}26, 0 12px 26px -12px ${c}` : 'none',
+                boxShadow: on ? `0 0 0 8px ${tint(c, '26')}, 0 12px 26px -12px ${c}` : 'none',
                 transform: on ? 'scale(1.1)' : 'scale(1)',
                 transition: 'all .45s cubic-bezier(.22,1,.36,1)',
               }}>{i + 1}</Box>
@@ -80,34 +63,36 @@ const grid = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const tile = { hidden: { opacity: 0, y: 22, scale: 0.96 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } } };
 
 function ServiceTile({ s, index }) {
-  const Icon = ICON_BY_KEY[s.key] || WorkOutlineRoundedIcon;
+  const ICON_BY_KEY = useContent(pageCopy, 'ui.iconByKey');
+  const tx = useContent(pageCopy, 'ui.serviceTile');
+  const Icon = (s.icon && iconOf(s.icon)) || ICON_BY_KEY[s.key] || tx.workIcon;
   return (
     <Box component={motion.li} variants={tile} sx={{ listStyle: 'none' }}>
       <Box component={NextLink} href={`/solutions/${s.key}`}
         sx={{
           position: 'relative', display: 'flex', alignItems: 'center', gap: 1.75, height: '100%', textDecoration: 'none',
           p: { xs: 1.75, md: 2.25 }, borderRadius: '18px', overflow: 'hidden',
-          bgcolor: 'rgba(255,255,255,.78)', backdropFilter: 'blur(12px)', border: `1px solid ${T.line}`,
-          boxShadow: '0 14px 34px -26px rgba(14,90,74,.55)',
+          bgcolor: 'rgb(var(--gx-card-rgb) / .78)', backdropFilter: 'blur(12px)', border: `1px solid ${T.line}`,
+          boxShadow: '0 14px 34px -26px rgb(var(--gx-shade-rgb) / .55)',
           transition: 'transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s, border-color .35s',
           '&::before': { content: '""', position: 'absolute', inset: 0, background: T.gradient, opacity: 0, transition: 'opacity .35s', zIndex: 0 },
           '@media (hover: hover)': {
             '&:hover': { transform: 'translateY(-5px)', boxShadow: T.shadowHover, borderColor: 'transparent' },
             '&:hover::before': { opacity: 1 },
-            '&:hover .ic': { bgcolor: 'rgba(255,255,255,.2)', color: '#fff', transform: 'rotate(-8deg) scale(1.08)' },
-            '&:hover .nm, &:hover .ar': { color: '#fff' },
+            '&:hover .ic': { bgcolor: 'rgb(var(--gx-onDark-rgb) / .2)', color: 'var(--gx-onDark)', transform: 'rotate(-8deg) scale(1.08)' },
+            '&:hover .nm, &:hover .ar': { color: 'var(--gx-onDark)' },
             '&:hover .ar': { transform: 'translate(3px,-3px)' },
           },
           '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 2 },
         }}>
-        <Box className="ic" sx={{ position: 'relative', zIndex: 1, width: 44, height: 44, flexShrink: 0, borderRadius: '13px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(26,201,159,.12)', color: T.accentDark, transition: 'all .35s' }}>
+        <Box className="ic" sx={{ position: 'relative', zIndex: 1, width: 44, height: 44, flexShrink: 0, borderRadius: '13px', display: 'grid', placeItems: 'center', bgcolor: 'rgb(var(--gx-accent-rgb) / .12)', color: T.accentDark, transition: 'all .35s' }}>
           <Icon sx={{ fontSize: 23 }} />
         </Box>
         <Typography className="nm" sx={{ position: 'relative', zIndex: 1, flex: 1, fontFamily: T.head, fontWeight: 600, fontSize: { xs: 14.5, md: 15.5 }, lineHeight: 1.35, color: T.ink, transition: 'color .35s' }}>
           {nameOf(s)}
         </Typography>
         <ArrowOutwardRoundedIcon className="ar" sx={{ position: 'relative', zIndex: 1, fontSize: 20, color: T.accentDark, transition: 'all .35s' }} />
-        <Typography aria-hidden sx={{ position: 'absolute', right: 10, bottom: -14, zIndex: 0, fontFamily: T.head, fontWeight: 800, fontSize: 54, color: 'rgba(26,201,159,.07)', lineHeight: 1 }}>
+        <Typography aria-hidden sx={{ position: 'absolute', right: 10, bottom: -14, zIndex: 0, fontFamily: T.head, fontWeight: 800, fontSize: 54, color: 'rgb(var(--gx-accent-rgb) / .07)', lineHeight: 1 }}>
           {String(index + 1).padStart(2, '0')}
         </Typography>
       </Box>
@@ -116,6 +101,7 @@ function ServiceTile({ s, index }) {
 }
 
 export default function AdvisorySection({ advisory, solutions }) {
+  const tx = useContent(pageCopy, 'ui.advisorySection');
   const steps = advisory.steps || [];
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -141,12 +127,12 @@ export default function AdvisorySection({ advisory, solutions }) {
           <Reveal>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
               <Typography sx={{ fontFamily: T.text, fontSize: 12, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: T.accentDark }}>
-                {services.length} specialist services
+                {services.length}{' '}{tx.specialistServices}
               </Typography>
               <Box aria-hidden sx={{ flex: 1, height: 2, backgroundImage: `linear-gradient(90deg, ${T.accent} 50%, transparent 50%)`, backgroundSize: '12px 2px', opacity: 0.45, animation: `${flowDash} 5s linear infinite` }} />
             </Box>
           </Reveal>
-          <Box component={motion.ul} variants={grid} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-40px' }} aria-label="Advisory services"
+          <Box component={motion.ul} variants={grid} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-40px' }} aria-label={tx.advisoryServicesAria}
             sx={{ m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(3, 1fr)' }, gap: { xs: 1.25, md: 1.75 } }}>
             {services.map((s, i) => <ServiceTile key={s._id || s.key} s={s} index={i} />)}
           </Box>

@@ -1,24 +1,21 @@
 // Company route — server-rendered; team, advisors and journey refresh every 60 s.
 import CompanyPage from '../../views/CompanyPage';
-import { companyDefaults } from '../../data/companyDefaults';
+import page from '../../content/company';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { loadCompanyData } from '../../services/companyService';
 import { SITE_URL } from '../../lib/site';
 
 export const revalidate = 60;
 
-const content = companyDefaults();
+const seoOf = ({ seo }) => ({ title: seo.metaTitle, description: seo.metaDescription, image: seo.image });
 
-export const metadata = {
-  title: { absolute: content.seo.metaTitle },
-  description: content.seo.metaDescription,
-  alternates: { canonical: '/company' },
-  openGraph: { title: content.seo.metaTitle, description: content.seo.metaDescription, url: `${SITE_URL}/company` },
-  twitter: { title: content.seo.metaTitle, description: content.seo.metaDescription },
-};
+export async function generateMetadata() {
+  return seoMeta(seoOf(contentFor(await loadSite(), page)), '/company', SITE_URL);
+}
 
 // AboutPage + Organization (brief §5). Person entries are added only for
 // approved leaders, so none are emitted here yet.
-function jsonLd() {
+function jsonLd(content) {
   const c = content.corporate;
   const graph = [
     {
@@ -34,11 +31,11 @@ function jsonLd() {
 }
 
 export default async function Page() {
-  const data = await loadCompanyData({ next: { revalidate: 60 } });
+  const [data, site] = await Promise.all([loadCompanyData({ next: { revalidate: 60 } }), loadSite()]);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd() }} />
-      <CompanyPage content={content} team={data.team} advisors={data.advisors} journey={data.journey} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(contentFor(site, page)) }} />
+      <CompanyPage team={data.team} advisors={data.advisors} journey={data.journey} />
     </>
   );
 }

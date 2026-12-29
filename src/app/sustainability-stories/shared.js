@@ -2,13 +2,13 @@
 import { notFound } from 'next/navigation';
 import StoriesPage from '../../components/Stories/StoriesPage';
 import { loadStories } from '../../services/storiesService';
+import page from '../../content/stories';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
 
 export const revalidate = 60;
 
 const SLUG = { blog: 'Blog', blogs: 'Blog', articles: 'Blog', video: 'Video', videos: 'Video', resources: 'Resources', resource: 'Resources' };
-const LABEL = { All: 'Sustainability Stories', Blog: 'Articles', Video: 'Videos', Resources: 'Resources' };
-const DESC = 'Articles, videos and resources from the GreOn Xpert team on carbon data, ESG governance and climate projects.';
 
 export function categoryFrom(slug) {
   if (!slug) return 'All';
@@ -17,22 +17,17 @@ export function categoryFrom(slug) {
   return c;
 }
 
-export function metaFor(category) {
-  const title = category === 'All' ? 'Sustainability Stories' : `${LABEL[category]} · Sustainability Stories`;
-  return {
-    title,
-    description: DESC,
-    alternates: { canonical: '/sustainability-stories' },
-    openGraph: { title: `${title} | GreOn Xpert`, description: DESC, url: `${SITE_URL}/sustainability-stories` },
-  };
+export async function metaFor(category) {
+  const { seo, cat } = contentFor(await loadSite(), page);
+  return seoMeta({ ...seo, title: category === 'All' ? seo.title : `${cat[category].label} · ${seo.title}` }, '/sustainability-stories', SITE_URL);
 }
 
-function jsonLd(stories) {
+function jsonLd(stories, description) {
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'GreOn Xpert Sustainability Stories',
-    description: DESC,
+    description,
     url: `${SITE_URL}/sustainability-stories`,
     mainEntity: {
       '@type': 'ItemList',
@@ -54,10 +49,10 @@ function jsonLd(stories) {
 }
 
 export async function renderStories(category, storyId) {
-  const initial = await loadStories(category === 'All' ? undefined : category, { next: { revalidate: 60 } });
+  const [initial, site] = await Promise.all([loadStories(category === 'All' ? undefined : category, { next: { revalidate: 60 } }), loadSite()]);
   return (
     <>
-      {initial.stories.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(initial.stories) }} />}
+      {initial.stories.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(initial.stories, contentFor(site, page).seo.description) }} />}
       <StoriesPage initial={initial} initialCategory={category} storyId={storyId} />
     </>
   );

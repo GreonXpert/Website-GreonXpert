@@ -1,6 +1,8 @@
 // Home route — server-rendered from the admin-managed content, refreshed every 60 s.
 import HomePage from '../views/HomePage';
 import { loadHomeData } from '../services/homeService';
+import { homeSolution } from '../site/items';
+import { loadSite, seoMeta } from '../site/server';
 import { SITE_URL } from '../lib/site';
 
 export const revalidate = 60;
@@ -9,13 +11,7 @@ const getData = () => loadHomeData({ next: { revalidate: 60 } });
 
 export async function generateMetadata() {
   const { home } = await getData();
-  return {
-    title: { absolute: home.seo.metaTitle },
-    description: home.seo.metaDescription,
-    alternates: { canonical: '/' },
-    openGraph: { title: home.seo.metaTitle, description: home.seo.metaDescription, url: SITE_URL },
-    twitter: { title: home.seo.metaTitle, description: home.seo.metaDescription },
-  };
+  return seoMeta({ title: home.seo.metaTitle, description: home.seo.metaDescription }, '/', SITE_URL);
 }
 
 function jsonLd(home, solutions) {
@@ -35,10 +31,11 @@ function jsonLd(home, solutions) {
 }
 
 export default async function Page() {
-  const data = await getData();
+  const [data, site] = await Promise.all([getData(), loadSite()]);
+  const solutions = data.solutions.map((s) => homeSolution(site.pages, s));
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data.home, data.solutions) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data.home, solutions) }} />
       <HomePage initial={data} />
     </>
   );

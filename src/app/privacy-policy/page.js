@@ -1,8 +1,15 @@
 import LegalPage from '../../components/Legal/LegalPage';
-import { PRIVACY } from '../../data/legalContent';
+import page from '../../content/legal';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
+import { SITE_URL } from '../../lib/site';
 
-export const metadata = { title: 'Privacy policy', description: 'How GreOn Xpert collects, uses and protects personal data.', alternates: { canonical: '/privacy-policy' } };
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const content = contentFor(await loadSite(), page);
+  return seoMeta(content.docs.privacy.seo, '/privacy-policy', SITE_URL);
+}
 
 export default function Page() {
-  return <LegalPage doc={PRIVACY} />;
+  return <LegalPage name="privacy" />;
 }

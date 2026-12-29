@@ -4,9 +4,11 @@
 // Home page per content brief "01 · Home page": twelve hook-plus-link sections
 // whose copy, order and visibility are managed in the admin (Website → Home
 // page). Rendered on the server from `initial`, then kept live in the browser.
-import React from 'react';
-import dynamic from 'next/dynamic';
+import React, { useMemo } from 'react';
 import { Box } from '@mui/material';
+import { Sec } from '../site/SiteProvider';
+import { homeSolution } from '../site/items';
+import { sitePages, useSiteVersion } from '../site/runtime';
 import { useHomeData } from '../services/useHomeData';
 import HeroSection from '../components/Home/sections/HeroSection';
 import RecognitionStrip from '../components/Home/sections/RecognitionStrip';
@@ -24,7 +26,11 @@ import WhySection from '../components/Home/sections/WhySection';
 import TestimonialsSection from '../components/Home/sections/TestimonialsSection';
 
 export default function HomePage({ initial }) {
-  const { home, solutions, projects, pbs, stories, testimonials, recognitions, partnerships, features, productIcons } = useHomeData(initial);
+  const { home, solutions: records, projects, pbs, stories, testimonials, recognitions, partnerships, features, productIcons } = useHomeData(initial);
+
+  const version = useSiteVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const solutions = useMemo(() => records.map((s) => homeSolution(sitePages(), s)), [records, version]);
 
   const RENDER = {
     hero: () => <HeroSection hero={home.hero} proofStats={home.proofStats} projects={projects} />,
@@ -50,8 +56,8 @@ export default function HomePage({ initial }) {
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   return (
-    <Box component="main" sx={{ bgcolor: '#FFFFFF' }}>
-      {sections.map((s) => <React.Fragment key={s.id}>{RENDER[s.id]()}</React.Fragment>)}
+    <Box component="main" sx={{ bgcolor: 'var(--gx-page)' }}>
+      {sections.map((s) => <Sec key={s.id} id={`home.${s.id}`}>{RENDER[s.id]()}</Sec>)}
     </Box>
   );
 }

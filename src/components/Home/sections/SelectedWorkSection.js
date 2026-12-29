@@ -9,12 +9,13 @@ import NextLink from 'next/link';
 import { keyframes } from '@emotion/react';
 import { motion, useReducedMotion } from 'framer-motion';
 import NorthEastRoundedIcon from '@mui/icons-material/NorthEastRounded';
-import LockRoundedIcon from '@mui/icons-material/LockRounded';
 import { T, Section, SectionHeader, ArrowLink, Note, Pill } from '../common';
+import { tint, useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/home';
 
 const ping = keyframes`0%{transform:translate(-50%,-50%) scale(.6);opacity:.7}100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}`;
 const drift = keyframes`from{transform:translateY(0)}to{transform:translateY(-6px)}`;
-const TINTS = ['#1AC99F', '#2E8B8B', '#4FC3C7', '#0E9A78'];
+const TINTS = ['var(--gx-accent)', 'var(--gx-teal)', 'var(--gx-aqua)', 'var(--gx-accentDark)'];
 
 const coordsOf = (p) => (Array.isArray(p.coordinates) && p.coordinates.length === 2 ? { lng: +p.coordinates[0], lat: +p.coordinates[1] } : null);
 const fmt = (c) => c && Number.isFinite(c.lat) && Number.isFinite(c.lng)
@@ -37,12 +38,13 @@ function Topo({ i, c }) {
 }
 
 function ProjectCard({ p, index }) {
+  const tx = useContent(pageCopy, 'ui.projectCard');
   const reduce = useReducedMotion();
   const c = TINTS[index % TINTS.length];
   const region = p.region || p.location;
   const named = p.clientDisplay === 'name' && p.client;
   const coord = fmt(coordsOf(p));
-  const rows = [['Role', p.role], ['Stage', p.stage], ['Client', named ? p.client : null]].filter(([, v]) => v);
+  const rows = [[tx.role, p.role], [tx.stage, p.stage], [tx.client, named ? p.client : null]].filter(([, v]) => v);
 
   return (
     <Box component={motion.li}
@@ -52,32 +54,32 @@ function ProjectCard({ p, index }) {
       <Box component={NextLink} href={`/projects/${p._id}`}
         sx={{
           position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', textDecoration: 'none', color: 'inherit',
-          borderRadius: '24px', overflow: 'hidden', bgcolor: '#fff', border: `1px solid ${T.line}`, boxShadow: '0 18px 40px -32px rgba(6,46,40,.5)',
+          borderRadius: '24px', overflow: 'hidden', bgcolor: 'var(--gx-card)', border: `1px solid ${T.line}`, boxShadow: '0 18px 40px -32px rgb(var(--gx-dark-rgb) / .5)',
           transition: 'transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s, border-color .45s',
           '@media (hover: hover)': {
-            '&:hover': { transform: 'translateY(-6px)', boxShadow: `0 36px 60px -36px ${c}, 0 18px 36px -28px rgba(6,46,40,.4)`, borderColor: `${c}66` },
+            '&:hover': { transform: 'translateY(-6px)', boxShadow: `0 36px 60px -36px ${c}, 0 18px 36px -28px rgb(var(--gx-dark-rgb) / .4)`, borderColor: `${tint(c, '66')}` },
             '&:hover .topo': { transform: 'scale(1.08) rotate(-2deg)' },
-            '&:hover .go': { bgcolor: T.ink, color: '#fff', transform: 'rotate(45deg)' },
+            '&:hover .go': { bgcolor: 'var(--gx-inkSolid, var(--gx-ink))', color: 'var(--gx-onDark)', transform: 'rotate(45deg)' },
           },
           '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 2 },
         }}>
         {/* band */}
-        <Box sx={{ position: 'relative', height: 148, overflow: 'hidden', background: `radial-gradient(80% 90% at 50% 60%, ${c}22, transparent 70%), linear-gradient(180deg, #F3FBF8, #fff)`, borderBottom: `1px solid ${T.lineSolid}` }}>
+        <Box sx={{ position: 'relative', height: 148, overflow: 'hidden', background: `radial-gradient(80% 90% at 50% 60%, ${tint(c, '22')}, transparent 70%), linear-gradient(180deg, var(--gx-surface), var(--gx-card))`, borderBottom: `1px solid ${T.lineSolid}` }}>
           <Topo i={index} c={c} />
-          <Typography aria-hidden sx={{ position: 'absolute', top: 14, left: 18, fontFamily: T.head, fontWeight: 800, fontSize: 30, lineHeight: 1, color: 'transparent', WebkitTextStroke: `1.2px ${c}88` }}>
+          <Typography aria-hidden sx={{ position: 'absolute', top: 14, left: 18, fontFamily: T.head, fontWeight: 800, fontSize: 30, lineHeight: 1, color: 'transparent', WebkitTextStroke: `1.2px ${tint(c, '88')}` }}>
             {String(index + 1).padStart(2, '0')}
           </Typography>
-          <Box className="go" sx={{ position: 'absolute', top: 14, right: 14, width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: '#fff', color: T.ink, border: `1px solid ${T.line}`, transition: 'all .35s cubic-bezier(.22,1,.36,1)' }}>
+          <Box className="go" sx={{ position: 'absolute', top: 14, right: 14, width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'var(--gx-card)', color: T.ink, border: `1px solid ${T.line}`, transition: 'all .35s cubic-bezier(.22,1,.36,1)' }}>
             <NorthEastRoundedIcon sx={{ fontSize: 17 }} />
           </Box>
           {/* pin */}
           <Box sx={{ position: 'absolute', left: '50%', top: '54%', animation: reduce ? 'none' : `${drift} 3s ease-in-out ${index * 0.4}s infinite alternate` }}>
             {!reduce && <Box sx={{ position: 'absolute', left: '50%', top: '50%', width: 16, height: 16, borderRadius: '50%', border: `1.5px solid ${c}`, animation: `${ping} 2.4s ease-out ${index * 0.5}s infinite` }} />}
-            <Box sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 12, height: 12, borderRadius: '50%', bgcolor: c, border: '2.5px solid #fff', boxShadow: `0 4px 10px -2px ${c}` }} />
+            <Box sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 12, height: 12, borderRadius: '50%', bgcolor: c, border: '2.5px solid var(--gx-card)', boxShadow: `0 4px 10px -2px ${c}` }} />
           </Box>
           {(region || coord) && (
             <Box sx={{ position: 'absolute', left: 16, right: 16, bottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-              {region && <Typography sx={{ fontFamily: T.head, fontWeight: 600, fontSize: 12.5, color: T.ink, px: 1.1, py: 0.35, borderRadius: '999px', bgcolor: 'rgba(255,255,255,.9)', border: `1px solid ${T.line}`, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{region}</Typography>}
+              {region && <Typography sx={{ fontFamily: T.head, fontWeight: 600, fontSize: 12.5, color: T.ink, px: 1.1, py: 0.35, borderRadius: '999px', bgcolor: 'rgb(var(--gx-card-rgb) / .9)', border: `1px solid ${T.line}`, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{region}</Typography>}
               {coord && <Typography sx={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 10.5, color: T.muted, whiteSpace: 'nowrap' }}>{coord}</Typography>}
             </Box>
           )}
@@ -97,7 +99,7 @@ function ProjectCard({ p, index }) {
           </Box>
           {!named && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 1.5, fontFamily: T.text, fontSize: 12.5, color: T.muted }}>
-              <LockRoundedIcon sx={{ fontSize: 14 }} /> Client details withheld
+              <tx.lockIcon sx={{ fontSize: 14 }} />{' '}{tx.clientDetailsWithheld}
             </Box>
           )}
           {p.statusNote && <Note sx={{ mt: 1.25 }}>{p.statusNote}</Note>}

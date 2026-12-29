@@ -10,6 +10,7 @@ export const companyDefaults = () => ({
     metaTitle: 'About GreOn Xpert | Sustainability Intelligence from Kochi',
     metaDescription:
       'GreOn Xpert is a sustainability intelligence technology company in Kochi, India, combining carbon and ESG software, connected data and specialist advisory.',
+    image: 'img:',
   },
 
   hero: {
@@ -132,8 +133,8 @@ export const companyDefaults = () => ({
     eyebrow: 'Corporate information',
     legalName: 'GreOn Xpert Private Limited',
     address: 'Pallath Heights, FACT Road, Kalamassery, Kochi, Kerala 683104, India',
-    email: 'info@greonxpert.com',
-    phone: '+91 98460 70403',
+    email: '{{email}}',
+    phone: '{{phone}}',
   },
 
   careers: {

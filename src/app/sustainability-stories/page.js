@@ -2,7 +2,7 @@
 import { metaFor, renderStories } from './shared';
 
 export const revalidate = 60;
-export const metadata = metaFor('All');
+export const generateMetadata = () => metaFor('All');
 
 export default function Page() {
   return renderStories('All');
