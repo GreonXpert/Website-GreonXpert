@@ -24,6 +24,23 @@ export async function fetchStoriesPage({ page = 1, category, limit = PAGE_SIZE }
   return { stories: body?.data?.stories || [], pagination: body?.data?.pagination || { totalPages: 1, totalItems: 0 } };
 }
 
+/** Address of a story's own page. */
+export const storyHref = (s) => `/sustainability-stories/${String(s.category || 'blog').toLowerCase()}/${encodeURIComponent(s.slug || s._id)}`;
+
+/** One published story by slug or id. ok: false means the backend did not answer. */
+export async function loadStory(idOrSlug) {
+  try {
+    const body = await get(`/${encodeURIComponent(idOrSlug)}`, { live: true });
+    return { ok: true, story: body?.data || null };
+  } catch (e) {
+    if (e.message !== '404') console.warn('[story]', e.message);
+    return { ok: e.message === '404', story: null };
+  }
+}
+
+/** A story without its article text, for cards. */
+export const brief = ({ content, ...s }) => s;
+
 export async function loadStories(category, init) {
   try {
     const [first, featured, ...counts] = await Promise.all([

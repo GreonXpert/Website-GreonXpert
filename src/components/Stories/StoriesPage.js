@@ -1,124 +1,30 @@
 'use client';
 // /sustainability-stories — editorial listing of published stories (articles,
 // videos, resources). Server-rendered first page; category tabs, search, load
-// more and the reader dialog run on the client. Live updates arrive over the
-// public Socket.IO namespace, as on the old page.
+// more run on the client; each story opens on its own page (StoryPage.js).
+// Live updates arrive over the public Socket.IO namespace, as on the old page.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { Box, Typography, Dialog, IconButton, CircularProgress } from '@mui/material';
+import NextLink from 'next/link';
+import { Box, Typography, IconButton, CircularProgress } from '@mui/material';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { T, Section, Eyebrow, Reveal, CtaButton } from '../Home/common';
+import { T, Section, Eyebrow, Reveal } from '../Home/common';
 import { gradBorder } from '../Solutions/shared';
 import { API_BASE } from '../../services/homeService';
-import { fetchStoriesPage, STORY_CATEGORIES } from '../../services/storiesService';
-import { fill, getContent, useContent } from '../../site/runtime';
+import { fetchStoriesPage, STORY_CATEGORIES, storyHref } from '../../services/storiesService';
+import { fill, useContent } from '../../site/runtime';
 import { Sec } from '../../site/SiteProvider';
 import pageCopy from '../../content/stories';
-
-// the reader body uses DOMPurify (needs `window`), so it loads in the browser only
-const ReaderBody = dynamic(() => import('./ReaderBody'), { ssr: false, loading: () => <Box sx={{ py: 8, display: 'grid', placeItems: 'center' }}><CircularProgress sx={{ color: T.accent }} /></Box> });
+import { CatChip, Closing, Cover, StoryCard, darkPanel, dots, label, meta } from './parts';
 
 const ease = [0.22, 1, 0.36, 1];
-const label = { fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase' };
-const darkPanel = `radial-gradient(460px 280px at 100% 0%, rgb(var(--gx-accent-rgb) / .3), transparent 60%), linear-gradient(160deg, ${T.dark} 0%, var(--gx-dark3) 100%)`;
-const dots = { position: 'absolute', inset: 0, opacity: 0.15, backgroundImage: 'radial-gradient(rgb(var(--gx-card-rgb) / .6) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'linear-gradient(200deg, #000, transparent 60%)', WebkitMaskImage: 'linear-gradient(200deg, #000, transparent 60%)', pointerEvents: 'none' };
-
 
 const TABS = ['All', ...STORY_CATEGORIES];
 
-const img = (p) => (!p ? null : /^https?:\/\//i.test(p) ? p : `${API_BASE}${p}`);
-const when = (s) => {
-  const d = new Date(s.date || s.publishedAt || s.createdAt);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-};
-const metaOf = (s) => {
-  const tx = getContent(pageCopy, 'metaOf');
-  if (s.category === 'Video') return s.duration || '';
-  if (s.category === 'Resources') return [s.fileType, s.pages ? fill(tx.pagesPages, { pages: s.pages }) : ''].filter(Boolean).join(' · ');
-  return s.readTime || '';
-};
-const meta = (s) => [when(s), metaOf(s)].filter(Boolean).join('  ·  ');
-
-/* ── small pieces ────────────────────────────────────────────────────────── */
-function CatChip({ cat, dark }) {
-  const CAT = useContent(pageCopy, 'cat');
-  const tx = useContent(pageCopy, 'catChip');
-  const c = CAT[cat] || CAT.Blog;
-  return (
-    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.1, py: 0.45, borderRadius: '999px', ...label, fontSize: 10, letterSpacing: '.12em',
-      bgcolor: dark ? 'rgb(var(--gx-dark-rgb) / .55)' : 'rgb(var(--gx-card-rgb) / .88)', color: dark ? 'var(--gx-mint)' : T.accentDark, backdropFilter: 'blur(8px)', border: `1px solid ${dark ? 'rgb(var(--gx-onDark-rgb) / .14)' : T.line}` }}>
-      <c.Icon sx={{ fontSize: 14 }} />{c.short === 'All' ? tx.story : c.short.replace(/s$/, '')}
-    </Box>
-  );
-}
-
-function Cover({ s, ratio = '16 / 10', big }) {
-  const CAT = useContent(pageCopy, 'cat');
-  const src = img(s.image);
-  const c = CAT[s.category] || CAT.Blog;
-  return (
-    <Box sx={{ position: 'relative', aspectRatio: ratio, overflow: 'hidden', bgcolor: T.dark }}>
-      {src ? (
-        <Box component="img" className="cover" src={src} alt="" loading="lazy" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'transform .9s cubic-bezier(.22,1,.36,1)' }} />
-      ) : (
-        <Box className="cover" sx={{ position: 'absolute', inset: 0, background: darkPanel, display: 'grid', placeItems: 'center', transition: 'transform .9s cubic-bezier(.22,1,.36,1)' }}>
-          <Box aria-hidden sx={dots} />
-          <c.Icon sx={{ fontSize: big ? 72 : 44, color: 'rgb(var(--gx-mint-rgb) / .5)' }} />
-        </Box>
-      )}
-      <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgb(var(--gx-dark-rgb) / 0) 45%, rgb(var(--gx-dark-rgb) / .55) 100%)' }} />
-      {s.category === 'Video' && (
-        <Box className="play" aria-hidden sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: big ? 72 : 54, height: big ? 72 : 54, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'rgb(var(--gx-card-rgb) / .92)', color: T.accentDark, boxShadow: '0 0 0 8px rgb(var(--gx-onDark-rgb) / .18)', transition: 'all .35s' }}>
-          <PlayArrowRoundedIcon sx={{ fontSize: big ? 38 : 30 }} />
-        </Box>
-      )}
-    </Box>
-  );
-}
-
-/* ── story card ──────────────────────────────────────────────────────────── */
-function StoryCard({ s, onOpen }) {
-  const CAT = useContent(pageCopy, 'cat');
-  const tx = useContent(pageCopy, 'storyCard');
-  const c = CAT[s.category] || CAT.Blog;
-  return (
-    <Box component="article" sx={{ height: '100%' }}>
-      <Box component="button" type="button" onClick={() => onOpen(s)} aria-label={`${c.cta || tx.openAria}: ${s.title}`}
-        onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`); }}
-        sx={{ position: 'relative', width: '100%', height: '100%', p: 0, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: '24px', ...gradBorder('var(--gx-card)', 0.3), boxShadow: '0 24px 48px -40px rgb(var(--gx-dark-rgb) / .55)', transition: 'all .45s cubic-bezier(.22,1,.36,1)',
-          '&::after': { content: '""', position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0, transition: 'opacity .3s', background: 'radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgb(var(--gx-accent-rgb) / .10), transparent 60%)' },
-          '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 40px 70px -42px rgb(var(--gx-dark-rgb) / .7)', ...gradBorder('var(--gx-card)', 0.9) }, '&:hover::after': { opacity: 1 },
-          '&:hover .cover': { transform: 'scale(1.06)' }, '&:hover .play': { transform: 'translate(-50%,-50%) scale(1.1)' }, '&:hover .ar': { background: T.gradient, color: 'var(--gx-onDark)', transform: 'rotate(45deg)' },
-          '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 3 } }}>
-        <Box sx={{ position: 'relative', m: 1, borderRadius: '18px', overflow: 'hidden' }}>
-          <Cover s={s} />
-          <Box sx={{ position: 'absolute', left: 12, top: 12 }}><CatChip cat={s.category} /></Box>
-          {s.category === 'Resources' && s.fileType && <Box sx={{ position: 'absolute', right: 12, top: 12, px: 1, py: 0.35, borderRadius: '8px', bgcolor: T.dark, color: 'var(--gx-mint)', ...label, fontSize: 10 }}>{s.fileType}</Box>}
-        </Box>
-        <Box sx={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column', px: 2.75, pt: 1.5, pb: 2.5 }}>
-          <Typography sx={{ fontFamily: T.text, fontSize: 12.5, fontWeight: 600, color: T.muted, mb: 1, whiteSpace: 'pre' }}>{meta(s)}</Typography>
-          <Typography component="h3" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: 19, lineHeight: 1.32, color: T.ink, mb: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{s.title}</Typography>
-          {s.description && <Typography sx={{ fontFamily: T.text, fontSize: 14.5, lineHeight: 1.6, color: T.body, mb: 2.5, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{s.description}</Typography>}
-          <Box sx={{ mt: 'auto', pt: 2, borderTop: `1px solid ${T.lineSolid}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-            <Typography sx={{ fontFamily: T.text, fontSize: 13, fontWeight: 600, color: T.body, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.author || tx.greonXpertTeam}</Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-              <Typography sx={{ fontFamily: T.text, fontSize: 13.5, fontWeight: 600, color: T.accentDark }}>{c.cta || tx.open}</Typography>
-              <Box className="ar" sx={{ width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', border: `1px solid ${T.lineSolid}`, color: T.accentDark, transition: 'all .35s' }}><ArrowOutwardRoundedIcon sx={{ fontSize: 16 }} /></Box>
-            </Box>
-          </Box>
-        </Box>
-      </Box>
-    </Box>
-  );
-}
-
 /* ── hero with lead story ────────────────────────────────────────────────── */
-function LeadStory({ s, tag, onOpen }) {
+function LeadStory({ s, tag }) {
   const CAT = useContent(pageCopy, 'cat');
   const tx = useContent(pageCopy, 'leadStory');
   if (!s) {
@@ -136,8 +42,8 @@ function LeadStory({ s, tag, onOpen }) {
   return (
     <Box sx={{ position: 'relative' }}>
       <Box aria-hidden sx={{ position: 'absolute', inset: '-8% -6%', background: 'radial-gradient(closest-side, rgb(var(--gx-accent-rgb) / .25), transparent 70%)', filter: 'blur(12px)' }} />
-      <Box component="button" type="button" onClick={() => onOpen(s)} aria-label={`${c.cta}: ${s.title}`}
-        sx={{ position: 'relative', display: 'block', width: '100%', p: 0, border: 0, textAlign: 'left', cursor: 'pointer', overflow: 'hidden', borderRadius: '28px', boxShadow: '0 40px 80px -44px rgb(var(--gx-dark-rgb) / .75)', bgcolor: T.dark,
+      <Box component={NextLink} href={storyHref(s)} aria-label={`${c.cta}: ${s.title}`}
+        sx={{ position: 'relative', display: 'block', textDecoration: 'none', overflow: 'hidden', borderRadius: '28px', boxShadow: '0 40px 80px -44px rgb(var(--gx-dark-rgb) / .75)', bgcolor: T.dark,
           '&:hover .cover': { transform: 'scale(1.05)' }, '&:hover .go': { transform: 'translateX(4px)' }, '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 3 } }}>
         <Cover s={s} ratio="5 / 4" big />
         <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgb(var(--gx-dark-rgb) / .15) 0%, rgb(var(--gx-dark-rgb) / .35) 40%, rgb(var(--gx-dark-rgb) / .94) 100%)' }} />
@@ -158,7 +64,7 @@ function LeadStory({ s, tag, onOpen }) {
   );
 }
 
-function Hero({ counts, lead, leadTag, onOpen }) {
+function Hero({ counts, lead, leadTag }) {
   const CAT = useContent(pageCopy, 'cat');
   const tx = useContent(pageCopy, 'hero');
   const stats = STORY_CATEGORIES.map((k) => [CAT[k].label, counts[k] || 0]);
@@ -189,7 +95,7 @@ function Hero({ counts, lead, leadTag, onOpen }) {
             </Box>
           </Reveal>
         </Box>
-        <Reveal delay={0.15}><LeadStory s={lead} tag={leadTag} onOpen={onOpen} /></Reveal>
+        <Reveal delay={0.15}><LeadStory s={lead} tag={leadTag} /></Reveal>
       </Box>
     </Box></Sec>
   );
@@ -227,38 +133,8 @@ function FilterBar({ cat, counts, onCat, query, setQuery }) {
   );
 }
 
-/* ── reader dialog ───────────────────────────────────────────────────────── */
-function Reader({ s, onClose }) {
-  const CAT = useContent(pageCopy, 'cat');
-  const tx = useContent(pageCopy, 'reader');
-  return (
-    <Dialog open={!!s} onClose={onClose} fullWidth maxWidth="lg" scroll="paper" aria-labelledby="reader-title"
-      PaperProps={{ sx: { borderRadius: { xs: 0, md: '28px' }, m: { xs: 0, md: 4 }, maxHeight: { xs: '100%', md: '90vh' }, height: { xs: '100%', md: 'auto' }, overflow: 'hidden' } }}
-      slotProps={{ backdrop: { sx: { bgcolor: 'rgb(var(--gx-dark-rgb) / .55)', backdropFilter: 'blur(6px)' } } }}>
-      {s && (
-        <>
-          <Box sx={{ position: 'relative', overflow: 'hidden', px: { xs: 2.5, md: 4 }, py: { xs: 2.5, md: 3 }, background: darkPanel, color: 'var(--gx-onDark)' }}>
-            <Box aria-hidden sx={dots} />
-            <Box sx={{ position: 'relative', pr: 6 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25, flexWrap: 'wrap' }}>
-                <CatChip cat={s.category} dark />
-                <Typography sx={{ fontFamily: T.text, fontSize: 13, color: 'rgb(var(--gx-onDark-rgb) / .65)', whiteSpace: 'pre' }}>{meta(s)}</Typography>
-              </Box>
-              <Typography id="reader-title" component="h2" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 20, md: 26 }, lineHeight: 1.3 }}>{s.title}</Typography>
-            </Box>
-            <IconButton aria-label={tx.closeAria} onClick={onClose} sx={{ position: 'absolute', right: { xs: 12, md: 20 }, top: { xs: 12, md: 20 }, color: 'var(--gx-onDark)', bgcolor: 'rgb(var(--gx-onDark-rgb) / .1)', '&:hover': { bgcolor: 'rgb(var(--gx-onDark-rgb) / .2)' } }}><CloseRoundedIcon /></IconButton>
-          </Box>
-          <Box sx={{ overflowY: 'auto', p: { xs: 2, md: 3.5 } }}>
-            <ReaderBody s={s} shareUrl={`${window.location.origin}/sustainability-stories/${CAT[s.category]?.path || 'blog'}/${s._id}`} />
-          </Box>
-        </>
-      )}
-    </Dialog>
-  );
-}
-
 /* ── page ────────────────────────────────────────────────────────────────── */
-export default function StoriesPage({ initial, initialCategory = 'All', storyId }) {
+export default function StoriesPage({ initial, initialCategory = 'All' }) {
   const CAT = useContent(pageCopy, 'cat');
   const tx = useContent(pageCopy, 'storiesPage');
   const reduce = useReducedMotion();
@@ -271,7 +147,6 @@ export default function StoriesPage({ initial, initialCategory = 'All', storyId 
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(!initial.ok);
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(null);
   const reqId = useRef(0);
 
   const load = useCallback(async (c, p) => {
@@ -297,19 +172,6 @@ export default function StoriesPage({ initial, initialCategory = 'All', storyId 
     window.history.replaceState(null, '', c === 'All' ? '/sustainability-stories' : `/sustainability-stories/${CAT[c].path}`);
     load(c, 1);
   };
-
-  const openStory = useCallback((s) => {
-    setOpen(s);
-    fetch(`${API_BASE}/api/stories/${s._id}/engagement`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'view' }) }).catch(() => {});
-  }, []);
-
-  // deep link: /sustainability-stories/:category/:storyId opens that story
-  useEffect(() => {
-    if (!storyId) return;
-    const hit = [...initial.stories, ...initial.featured].find((x) => x._id === storyId || x.slug === storyId);
-    if (hit) { openStory(hit); return; }
-    fetch(`${API_BASE}/api/stories/${encodeURIComponent(storyId)}`).then((r) => r.json()).then((b) => { if (b?.data?._id) openStory(b.data); }).catch(() => {});
-  }, [storyId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // live updates from the admin (public namespace)
   useEffect(() => {
@@ -344,7 +206,7 @@ export default function StoriesPage({ initial, initialCategory = 'All', storyId 
 
   return (
     <Box component="main" sx={{ bgcolor: 'var(--gx-page)' }}>
-      <Hero counts={counts} lead={lead} leadTag={leadTag} onOpen={openStory} />
+      <Hero counts={counts} lead={lead} leadTag={leadTag} />
 
       <Sec id="stories.stories"><Section id="stories" tone="surface" py={{ xs: 6, md: 8 }} sx={{ overflow: 'clip' }}>
         <FilterBar cat={cat} counts={counts} onCat={onCat} query={query} setQuery={setQuery} />
@@ -353,7 +215,7 @@ export default function StoriesPage({ initial, initialCategory = 'All', storyId 
           <Box sx={{ mb: { xs: 5, md: 7 } }}>
             <Typography sx={{ ...label, color: T.accentDark, mb: 2 }}>{tx.editorsPicks}</Typography>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: `repeat(${picks.length}, 1fr)` }, gap: 2.5 }}>
-              {picks.map((s, k) => <Reveal key={s._id} delay={0.06 * k} sx={{ height: '100%' }}><StoryCard s={s} onOpen={openStory} /></Reveal>)}
+              {picks.map((s, k) => <Reveal key={s._id} delay={0.06 * k} sx={{ height: '100%' }}><StoryCard s={s} /></Reveal>)}
             </Box>
           </Box>
         )}
@@ -377,7 +239,7 @@ export default function StoriesPage({ initial, initialCategory = 'All', storyId 
             <AnimatePresence mode="popLayout" initial={false}>
               <Box component={motion.div} key={`${cat}-${q}`} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.35, ease }}
                 sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(3, 1fr)' }, gap: 2.5 }}>
-                {visible.map((s) => <StoryCard key={s._id} s={s} onOpen={openStory} />)}
+                {visible.map((s) => <StoryCard key={s._id} s={s} />)}
               </Box>
             </AnimatePresence>
           ) : !loading && (
@@ -397,24 +259,7 @@ export default function StoriesPage({ initial, initialCategory = 'All', storyId 
         )}
       </Section></Sec>
 
-      <Sec id="stories.closing"><Section id="closing" tone="dark" orbs py={{ xs: 8, md: 10 }}>
-        <Reveal>
-          <Box sx={{ position: 'relative', overflow: 'hidden', maxWidth: 980, mx: 'auto', textAlign: 'center', p: { xs: 3.5, md: 6 }, borderRadius: '32px', bgcolor: 'rgb(var(--gx-onDark-rgb) / .05)', border: `1px solid ${T.darkLine}`, backdropFilter: 'blur(10px)' }}>
-            <Box aria-hidden sx={{ position: 'absolute', left: '50%', top: '-60%', width: '80%', height: '120%', transform: 'translateX(-50%)', background: 'radial-gradient(closest-side, rgb(var(--gx-accent-rgb) / .3), transparent 70%)', pointerEvents: 'none' }} />
-            <Box sx={{ position: 'relative' }}>
-              <Typography sx={{ ...label, color: 'var(--gx-mint)', mb: 1.5 }}>{tx.fromReadingToDoing}</Typography>
-              <Typography component="h2" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 28, md: 40 }, letterSpacing: '-0.02em', lineHeight: 1.2, color: 'var(--gx-onDark)', mb: 1.75, maxWidth: 680, mx: 'auto' }}>{tx.haveAQuestionAbout}</Typography>
-              <Typography sx={{ fontFamily: T.text, fontSize: 16, color: 'rgb(var(--gx-onDark-rgb) / .72)', mb: 4 }}>{tx.talkToTheTeam}</Typography>
-              <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
-                <CtaButton href={tx.contactUsLink}>{tx.talkToOurTeam}</CtaButton>
-                <CtaButton href={tx.solutionsLink} variant="secondary" dark>{tx.exploreSolutions}</CtaButton>
-              </Box>
-            </Box>
-          </Box>
-        </Reveal>
-      </Section></Sec>
-
-      <Reader s={open} onClose={() => setOpen(null)} />
+      <Closing />
     </Box>
   );
 }

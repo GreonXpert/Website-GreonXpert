@@ -9,6 +9,7 @@ import NextLink from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { T, Section, Eyebrow, GradientHeadline, Reveal } from '../common';
 import { imageUrl } from '../../../utils/imageUrl';
+import { storyHref } from '../../../services/storiesService';
 import { useContent } from '../../../site/runtime';
 import pageCopy from '../../../content/home';
 
@@ -18,7 +19,6 @@ const words = (s = '', n = 20) => {
 };
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const initials = (n = '') => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-const hrefOf = (s) => `/sustainability-stories/${(s.category || 'blog').toLowerCase()}/${s._id}`;
 
 function Meta({ s, light }) {
   const tx = useContent(pageCopy, 'ui.meta');
@@ -48,7 +48,7 @@ function Cover({ s }) {
   const onLeave = () => { const el = ref.current; if (el) { el.style.setProperty('--px', '0px'); el.style.setProperty('--py', '0px'); } };
   return (
     <Reveal sx={{ height: '100%' }}>
-      <Box ref={ref} component={NextLink} href={hrefOf(s)} onMouseMove={onMove} onMouseLeave={onLeave}
+      <Box ref={ref} component={NextLink} href={storyHref(s)} onMouseMove={onMove} onMouseLeave={onLeave}
         sx={{
           '--px': '0px', '--py': '0px',
           position: 'relative', display: 'block', height: { xs: 360, sm: 420, md: '100%' }, minHeight: { md: 500 }, borderRadius: '28px', overflow: 'hidden',
@@ -93,7 +93,7 @@ function Row({ s, n, index }) {
       initial={reduce ? false : { opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-30px' }}
       transition={{ duration: 0.55, delay: 0.1 + index * 0.1, ease: [0.22, 1, 0.36, 1] }}
       sx={{ listStyle: 'none', borderTop: index === 0 ? 'none' : `1px solid ${T.lineSolid}` }}>
-      <Box component={NextLink} href={hrefOf(s)}
+      <Box component={NextLink} href={storyHref(s)}
         sx={{
           display: 'grid', gridTemplateColumns: { xs: '84px 1fr', sm: '40px 108px 1fr auto' }, alignItems: 'center', gap: { xs: 1.75, sm: 2.25 },
           py: { xs: 2, md: 2.5 }, px: { xs: 0.5, md: 1 }, textDecoration: 'none', color: 'inherit', borderRadius: '18px',
