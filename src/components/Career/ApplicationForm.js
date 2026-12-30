@@ -10,22 +10,19 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import CloseIcon from '@mui/icons-material/Close';
-import SendIcon from '@mui/icons-material/Send';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
-import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import axios from 'axios';
 import { API_BASE } from '../../utils/api';
 import { T } from '../Home/common';
+import { fill, getContent, useContent } from '../../site/runtime';
+import pageCopy from '../../content/careers';
 
 // API Configuration
 const API_URL = `${API_BASE}/api/careers`;
 
 // Premium look, shared with the Careers / Contact pages
-const darkPanel = `radial-gradient(480px 300px at 100% 0%, rgba(26,201,159,.32), transparent 60%), linear-gradient(160deg, ${T.dark} 0%, #0A3D34 100%)`;
+const darkPanel = `radial-gradient(480px 300px at 100% 0%, rgb(var(--gx-accent-rgb) / .32), transparent 60%), linear-gradient(160deg, ${T.dark} 0%, var(--gx-dark3) 100%)`;
 const stepTitle = { fontFamily: T.head, fontWeight: 700, fontSize: 22, color: T.ink };
 const pillBtn = { textTransform: 'none', borderRadius: '999px', height: 50, px: 3, fontFamily: T.text, fontWeight: 600, fontSize: 15 };
 
@@ -33,14 +30,14 @@ const pillBtn = { textTransform: 'none', borderRadius: '999px', height: 50, px: 
 const commonInputStyles = () => ({
   '& .MuiOutlinedInput-root': {
     borderRadius: '14px',
-    backgroundColor: '#F7FBFA',
+    backgroundColor: 'var(--gx-field)',
     fontFamily: T.text,
     transition: 'background-color .25s, box-shadow .25s',
     '& .MuiOutlinedInput-notchedOutline': { borderColor: T.lineSolid, borderWidth: '1.5px' },
-    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(26,201,159,.5)' },
-    '&.Mui-focused': { backgroundColor: '#fff', boxShadow: '0 0 0 4px rgba(26,201,159,.14)' },
+    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgb(var(--gx-accent-rgb) / .5)' },
+    '&.Mui-focused': { backgroundColor: 'var(--gx-card)', boxShadow: '0 0 0 4px rgb(var(--gx-accent-rgb) / .14)' },
     '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: T.accent, borderWidth: '1.5px' },
-    '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: '#E5484D' },
+    '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--gx-danger)' },
   },
   '& .MuiInputLabel-root': { fontFamily: T.text, color: T.muted },
   '& .MuiInputLabel-root.Mui-focused': { color: T.accentDark },
@@ -52,9 +49,10 @@ const qLabel = { fontFamily: T.head, fontWeight: 600, fontSize: 15, color: T.ink
 
 // Groups a job's custom questions by their section, in first-seen order
 const groupQuestionsBySection = (questions) => {
+  const tx = getContent(pageCopy, 'groupQuestionsBySection');
   const map = new Map();
   (questions || []).forEach(q => {
-    const section = q.section || 'General';
+    const section = q.section || tx.general;
     if (!map.has(section)) map.set(section, []);
     map.get(section).push(q);
   });
@@ -95,13 +93,14 @@ const buildContactQuestionMap = (questions) => {
 
 // Renders a single custom question using the answer type it was drafted with
 const QuestionField = ({ q, answers, handleAnswerChange, errors, theme }) => {
+  const tx = useContent(pageCopy, 'questionField');
   const errorKey = `q_${q._id}`;
 
   if (q.questionType === 'text' || q.questionType === 'link') {
     return (
       <TextField
         fullWidth label={q.questionText} required={q.required}
-        placeholder={q.questionType === 'link' ? 'https://...' : undefined}
+        placeholder={q.questionType === 'link' ? tx.https : undefined}
         value={answers[q._id] || ''}
         onChange={(e) => handleAnswerChange(q._id, e.target.value)}
         sx={commonInputStyles(theme)}
@@ -143,8 +142,8 @@ const QuestionField = ({ q, answers, handleAnswerChange, errors, theme }) => {
           value={answers[q._id] === undefined ? '' : String(answers[q._id])}
           onChange={(e) => handleAnswerChange(q._id, e.target.value === 'true')}
         >
-          <FormControlLabel value="true" control={<Radio />} label="Yes" />
-          <FormControlLabel value="false" control={<Radio />} label="No" />
+          <FormControlLabel value="true" control={<Radio />} label={tx.yes} />
+          <FormControlLabel value="false" control={<Radio />} label={tx.no} />
         </RadioGroup>
         {errors[errorKey] && <Typography variant="caption" color="error">{errors[errorKey]}</Typography>}
       </Box>
@@ -258,21 +257,22 @@ const SectionStep = ({ section, questions, answers, handleAnswerChange, errors }
 // Fallback step shown only for whichever backend-required contact fields (name/email/
 // phone/resume link) could NOT be matched to one of the admin's drafted questions
 const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOverride, errors }) => {
+  const tx = useContent(pageCopy, 'contactFallbackStep');
   const theme = useTheme();
   return (
     <Box>
       <Typography component="h3" sx={{ ...stepTitle, mb: 1 }}>
-        A Few More Details
+        {tx.aFewMoreDetails}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        We need these to process your application.
+        {tx.weNeedTheseTo}
       </Typography>
       <Grid container spacing={3}>
         {missingFields.includes('firstName') && (
           <>
             <Grid item xs={12} sm={6}>
               <TextField
-                fullWidth label="First Name" required
+                fullWidth label={tx.firstName} required
                 value={contactOverrides.firstName}
                 onChange={(e) => handleContactOverride('firstName', e.target.value)}
                 sx={commonInputStyles(theme)}
@@ -281,7 +281,7 @@ const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOve
             </Grid>
             <Grid item xs={12} sm={6}>
               <TextField
-                fullWidth label="Last Name" required
+                fullWidth label={tx.lastName} required
                 value={contactOverrides.lastName}
                 onChange={(e) => handleContactOverride('lastName', e.target.value)}
                 sx={commonInputStyles(theme)}
@@ -293,7 +293,7 @@ const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOve
         {missingFields.includes('email') && (
           <Grid item xs={12} sm={6}>
             <TextField
-              fullWidth label="Email Address" type="email" required
+              fullWidth label={tx.emailAddress} type="email" required
               value={contactOverrides.email}
               onChange={(e) => handleContactOverride('email', e.target.value)}
               sx={commonInputStyles(theme)}
@@ -304,8 +304,8 @@ const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOve
         {missingFields.includes('phone') && (
           <Grid item xs={12} sm={6}>
             <TextField
-              fullWidth label="Phone Number" required
-              placeholder="+91XXXXXXXXXX"
+              fullWidth label={tx.phoneNumber} required
+              placeholder={tx.t91xxxxxxxxxx}
               value={contactOverrides.phone}
               onChange={(e) => handleContactOverride('phone', e.target.value)}
               sx={commonInputStyles(theme)}
@@ -316,13 +316,13 @@ const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOve
         {missingFields.includes('resumeUrl') && (
           <Grid item xs={12}>
             <TextField
-              fullWidth label="Resume / CV Link" required
-              placeholder="https://drive.google.com/..."
+              fullWidth label={tx.resumeCvLink} required
+              placeholder={tx.httpsDriveGoogleCom}
               value={contactOverrides.resumeUrl}
               onChange={(e) => handleContactOverride('resumeUrl', e.target.value)}
               sx={commonInputStyles(theme)}
               error={!!errors.resumeUrl}
-              helperText={errors.resumeUrl || 'Upload to Google Drive/Dropbox, set sharing to "Anyone with the link", and paste it here.'}
+              helperText={errors.resumeUrl || tx.uploadToGoogleDrive}
             />
           </Grid>
         )}
@@ -331,67 +331,72 @@ const ContactFallbackStep = ({ missingFields, contactOverrides, handleContactOve
   );
 };
 
-const ReviewStep = ({ contact, consent, setConsent, errors }) => (
+const ReviewStep = ({ contact, consent, setConsent, errors }) => {
+  const tx = useContent(pageCopy, 'reviewStep');
+  return (
   <Box>
-    <Typography component="h3" sx={{ ...stepTitle, mb: 3 }}>Review &amp; consent</Typography>
+    <Typography component="h3" sx={{ ...stepTitle, mb: 3 }}>{tx.reviewAndConsent}</Typography>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5, mb: 3 }}>
-      {[['Name', `${contact.firstName} ${contact.lastName}`.trim(), errors.name], ['Email', contact.email, errors.email], ['Phone', contact.phone, errors.phone], ['Resume / CV', contact.resumeUrl, errors.resumeUrl]].map(([k, v, err]) => (
-        <Box key={k} sx={{ p: 2, borderRadius: '16px', bgcolor: err ? '#FFF6F5' : '#F7FBFA', border: `1px solid ${err ? 'rgba(229,72,77,.35)' : T.lineSolid}`, minWidth: 0 }}>
+      {[[tx.name, `${contact.firstName} ${contact.lastName}`.trim(), errors.name], [tx.email, contact.email, errors.email], [tx.phone, contact.phone, errors.phone], [tx.resumeCv, contact.resumeUrl, errors.resumeUrl]].map(([k, v, err]) => (
+        <Box key={k} sx={{ p: 2, borderRadius: '16px', bgcolor: err ? 'var(--gx-danger2)' : 'var(--gx-field)', border: `1px solid ${err ? 'rgb(var(--gx-danger-rgb) / .35)' : T.lineSolid}`, minWidth: 0 }}>
           <Typography sx={{ fontFamily: T.text, fontSize: 10.5, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: T.muted, mb: 0.5 }}>{k}</Typography>
           <Typography sx={{ fontFamily: T.head, fontWeight: 600, fontSize: 15, color: v ? T.ink : T.muted, wordBreak: 'break-all' }}>{v || '—'}</Typography>
-          {err && <Typography sx={{ fontFamily: T.text, fontSize: 12.5, color: '#C9363B', mt: 0.5 }}>{err}</Typography>}
+          {err && <Typography sx={{ fontFamily: T.text, fontSize: 12.5, color: 'var(--gx-dangerText)', mt: 0.5 }}>{err}</Typography>}
         </Box>
       ))}
     </Box>
-    <Box sx={{ p: 2.5, borderRadius: '18px', bgcolor: '#F3FBF8', border: `1px solid ${errors.consentToDataProcessing ? 'rgba(229,72,77,.45)' : T.lineSolid}` }}>
+    <Box sx={{ p: 2.5, borderRadius: '18px', bgcolor: 'var(--gx-surface)', border: `1px solid ${errors.consentToDataProcessing ? 'rgb(var(--gx-danger-rgb) / .45)' : T.lineSolid}` }}>
       <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontFamily: T.head, fontWeight: 600, fontSize: 15, color: T.ink, mb: 1 }}>
-        <LockOutlinedIcon sx={{ fontSize: 18, color: T.accentDark }} />Data processing consent
+        <tx.lockIcon sx={{ fontSize: 18, color: T.accentDark }} />{tx.dataProcessingConsent}
       </Typography>
       <Typography sx={{ fontFamily: T.text, fontSize: 14, lineHeight: 1.65, color: T.body, mb: 1.5 }}>
-        By submitting this application, you consent to Greon Xpert processing your personal data
-        for recruitment purposes in accordance with applicable data protection laws. Your data will
-        be stored securely and used only for recruitment-related activities. Our{' '}
-        <Box component="a" href="/dpdp-notice" target="_blank" rel="noopener" sx={{ color: T.accentDark, fontWeight: 600 }}>DPDP notice</Box>{' '}
-        explains your rights and how to withdraw your consent.
+        {tx.bySubmittingThisApplication}{' '}
+        <Box component="a" href={tx.dpdpNoticeLink} target="_blank" rel="noopener" sx={{ color: T.accentDark, fontWeight: 600 }}>{tx.dpdpNotice}</Box>{' '}
+        {tx.explainsYourRightsAnd}
       </Typography>
       <FormControlLabel
         sx={choiceSx}
         control={<Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} />}
-        label="I consent to Greon Xpert processing my personal data for recruitment purposes. *"
+        label={tx.iConsentToGreon}
       />
       {errors.consentToDataProcessing && (
-        <Typography sx={{ fontFamily: T.text, fontSize: 12.5, color: '#C9363B', display: 'block' }}>{errors.consentToDataProcessing}</Typography>
+        <Typography sx={{ fontFamily: T.text, fontSize: 12.5, color: 'var(--gx-dangerText)', display: 'block' }}>{errors.consentToDataProcessing}</Typography>
       )}
     </Box>
   </Box>
 );
+};
 
-const SuccessStep = ({ onClose, applicationId }) => (
+const SuccessStep = ({ onClose, applicationId }) => {
+  const tx = useContent(pageCopy, 'successStep');
+  return (
   <Box sx={{ textAlign: 'center', py: { xs: 3, md: 5 } }} role="status" aria-live="polite">
-    <Box sx={{ width: 92, height: 92, mx: 'auto', mb: 3, borderRadius: '50%', display: 'grid', placeItems: 'center', background: T.gradient, color: '#fff', boxShadow: '0 0 0 14px rgba(26,201,159,.12), 0 24px 48px -16px rgba(26,201,159,.8)', animation: 'apPop .5s cubic-bezier(.22,1,.36,1)', '@keyframes apPop': { from: { transform: 'scale(.5)', opacity: 0 }, to: { transform: 'scale(1)', opacity: 1 } } }}>
-      <CheckCircleIcon sx={{ fontSize: 46 }} />
+    <Box sx={{ width: 92, height: 92, mx: 'auto', mb: 3, borderRadius: '50%', display: 'grid', placeItems: 'center', background: T.gradient, color: 'var(--gx-onDark)', boxShadow: '0 0 0 14px rgb(var(--gx-accent-rgb) / .12), 0 24px 48px -16px rgb(var(--gx-accent-rgb) / .8)', animation: 'apPop .5s cubic-bezier(.22,1,.36,1)', '@keyframes apPop': { from: { transform: 'scale(.5)', opacity: 0 }, to: { transform: 'scale(1)', opacity: 1 } } }}>
+      <tx.checkCircleIcon sx={{ fontSize: 46 }} />
     </Box>
-    <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: T.accentDark, mb: 1 }}>Application received</Typography>
-    <Typography sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 24, md: 30 }, color: T.ink, mb: 1.5 }}>Thank you for applying.</Typography>
+    <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: T.accentDark, mb: 1 }}>{tx.applicationReceived}</Typography>
+    <Typography sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 24, md: 30 }, color: T.ink, mb: 1.5 }}>{tx.thankYouForApplying}</Typography>
     <Typography sx={{ fontFamily: T.text, fontSize: 15.5, lineHeight: 1.7, color: T.body, maxWidth: 460, mx: 'auto', mb: 3 }}>
-      We have received your application and will review it carefully. If your profile matches what the role needs, we’ll contact you.
+      {tx.weHaveReceivedYour}
     </Typography>
     {applicationId && (
-      <Typography sx={{ display: 'inline-block', fontFamily: T.text, fontSize: 13.5, color: T.body, px: 1.75, py: 0.75, borderRadius: '999px', bgcolor: '#F3FBF8', border: `1px solid ${T.lineSolid}`, mb: 3 }}>
-        Application ID: <strong>{applicationId}</strong>
+      <Typography sx={{ display: 'inline-block', fontFamily: T.text, fontSize: 13.5, color: T.body, px: 1.75, py: 0.75, borderRadius: '999px', bgcolor: 'var(--gx-surface)', border: `1px solid ${T.lineSolid}`, mb: 3 }}>
+        {tx.applicationId}{' '}<strong>{applicationId}</strong>
       </Typography>
     )}
     <Box>
-      <Button onClick={onClose} variant="contained" disableElevation sx={{ ...pillBtn, background: T.gradient, color: '#fff', px: 4 }}>Done</Button>
+      <Button onClick={onClose} variant="contained" disableElevation sx={{ ...pillBtn, background: T.gradient, color: 'var(--gx-onDark)', px: 4 }}>{tx.done}</Button>
     </Box>
   </Box>
 );
+};
 
 
 const emptyContactOverrides = { firstName: '', lastName: '', email: '', phone: '', resumeUrl: '' };
 
 // Main Application Form Component
 const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => {
+  const tx = useContent(pageCopy, 'applicationForm');
   const [activeStep, setActiveStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [applicationId, setApplicationId] = useState('');
@@ -416,10 +421,10 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
   const stepDefs = useMemo(() => {
     const steps = sections.map(s => ({ key: `section::${s.section}`, label: s.section, questions: s.questions }));
     if (missingContactFields.length > 0) {
-      steps.push({ key: 'contact', label: 'Contact Details' });
+      steps.push({ key: 'contact', label: tx.contactDetails });
     }
-    steps.push({ key: 'review', label: 'Review & Consent' });
-    steps.push({ key: 'submitted', label: 'Submitted' });
+    steps.push({ key: 'review', label: tx.reviewAndConsent });
+    steps.push({ key: 'submitted', label: tx.submitted });
     return steps;
   }, [sections, missingContactFields]);
 
@@ -469,33 +474,33 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
         if (!q.required) return;
         const val = answers[q._id];
         const isEmpty = val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0);
-        if (isEmpty) newErrors[`q_${q._id}`] = 'This question is required.';
+        if (isEmpty) newErrors[`q_${q._id}`] = tx.thisQuestionIsRequired;
       });
     }
 
     if (step.key === 'contact') {
       if (missingContactFields.includes('firstName')) {
-        if (!contactOverrides.firstName.trim()) newErrors.firstName = 'First name is required.';
-        if (!contactOverrides.lastName.trim()) newErrors.lastName = 'Last name is required.';
+        if (!contactOverrides.firstName.trim()) newErrors.firstName = tx.firstNameIsRequired;
+        if (!contactOverrides.lastName.trim()) newErrors.lastName = tx.lastNameIsRequired;
       }
       if (missingContactFields.includes('email')) {
-        if (!/\S+@\S+\.\S+/.test(contactOverrides.email)) newErrors.email = 'Enter a valid email address.';
+        if (!/\S+@\S+\.\S+/.test(contactOverrides.email)) newErrors.email = tx.enterAValidEmail;
       }
       if (missingContactFields.includes('phone')) {
-        if (!/^[+]?[0-9]{10,15}$/.test(contactOverrides.phone)) newErrors.phone = 'Enter a valid phone number.';
+        if (!/^[+]?[0-9]{10,15}$/.test(contactOverrides.phone)) newErrors.phone = tx.enterAValidPhone;
       }
       if (missingContactFields.includes('resumeUrl')) {
-        if (!/^https?:\/\/.+/.test(contactOverrides.resumeUrl.trim())) newErrors.resumeUrl = 'Provide a valid resume/CV link.';
+        if (!/^https?:\/\/.+/.test(contactOverrides.resumeUrl.trim())) newErrors.resumeUrl = tx.provideAValidResume;
       }
     }
 
     if (step.key === 'review') {
       const contact = getContact();
-      if (!contact.firstName.trim() || !contact.lastName.trim()) newErrors.name = 'Name is missing.';
-      if (!/\S+@\S+\.\S+/.test(contact.email)) newErrors.email = 'A valid email is missing.';
-      if (!/^[+]?[0-9]{10,15}$/.test(contact.phone)) newErrors.phone = 'A valid phone number is missing.';
-      if (!/^https?:\/\/.+/.test(contact.resumeUrl.trim())) newErrors.resumeUrl = 'A resume/CV link is missing.';
-      if (!consent) newErrors.consentToDataProcessing = 'You must consent to data processing to apply.';
+      if (!contact.firstName.trim() || !contact.lastName.trim()) newErrors.name = tx.nameIsMissing;
+      if (!/\S+@\S+\.\S+/.test(contact.email)) newErrors.email = tx.aValidEmailIs;
+      if (!/^[+]?[0-9]{10,15}$/.test(contact.phone)) newErrors.phone = tx.aValidPhoneNumber;
+      if (!/^https?:\/\/.+/.test(contact.resumeUrl.trim())) newErrors.resumeUrl = tx.aResumeCvLink;
+      if (!consent) newErrors.consentToDataProcessing = tx.youMustConsentTo;
     }
 
     return newErrors;
@@ -522,7 +527,7 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
     }
 
     if (!selectedJob) {
-      onError && onError('No job selected for application');
+      onError && onError(tx.noJobSelectedFor);
       return;
     }
 
@@ -548,9 +553,9 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
       if (response.data?.success) {
         setApplicationId(response.data.data?.applicationId || '');
         setActiveStep(prev => prev + 1);
-        onSuccess && onSuccess('Application submitted successfully! We will contact you soon.');
+        onSuccess && onSuccess(tx.applicationSubmittedSuccessfullyWe);
       } else {
-        throw new Error(response.data?.message || 'Application submission failed');
+        throw new Error(response.data?.message || tx.applicationSubmissionFailed);
       }
     } catch (error) {
       console.error('Application submission error:', error);
@@ -573,21 +578,21 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
       scroll="body"
       aria-labelledby="apply-title"
       PaperProps={{ sx: { borderRadius: { xs: '22px', md: '28px' }, overflow: 'hidden', m: { xs: 1.5, md: 4 }, width: { xs: 'calc(100% - 24px)', md: '100%' } } }}
-      slotProps={{ backdrop: { sx: { bgcolor: 'rgba(6,46,40,.55)', backdropFilter: 'blur(6px)' } } }}
+      slotProps={{ backdrop: { sx: { bgcolor: 'rgb(var(--gx-dark-rgb) / .55)', backdropFilter: 'blur(6px)' } } }}
     >
-      <Box sx={{ position: 'relative', overflow: 'hidden', p: { xs: 3, md: 4 }, pr: { xs: 7, md: 8 }, background: darkPanel, color: '#fff' }}>
-        <IconButton onClick={handleClose} aria-label="Close" sx={{ position: 'absolute', right: 16, top: 16, color: '#fff', bgcolor: 'rgba(255,255,255,.1)', '&:hover': { bgcolor: 'rgba(255,255,255,.2)' } }}>
+      <Box sx={{ position: 'relative', overflow: 'hidden', p: { xs: 3, md: 4 }, pr: { xs: 7, md: 8 }, background: darkPanel, color: 'var(--gx-onDark)' }}>
+        <IconButton onClick={handleClose} aria-label={tx.closeAria} sx={{ position: 'absolute', right: 16, top: 16, color: 'var(--gx-onDark)', bgcolor: 'rgb(var(--gx-onDark-rgb) / .1)', '&:hover': { bgcolor: 'rgb(var(--gx-onDark-rgb) / .2)' } }}>
           <CloseIcon />
         </IconButton>
-        <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: '#3EE0B5', mb: 1 }}>Apply for</Typography>
+        <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--gx-mint)', mb: 1 }}>{tx.applyFor}</Typography>
         <Typography id="apply-title" component="h2" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 22, md: 28 }, lineHeight: 1.2, mb: selectedJob ? 1.5 : 0 }}>
-          {selectedJob?.jobRole || 'Job application'}
+          {selectedJob?.jobRole || tx.jobApplication}
         </Typography>
         {selectedJob && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-            {[[PlaceRoundedIcon, selectedJob.location], [TrendingUpRoundedIcon, selectedJob.experienceRequired && `Experience: ${selectedJob.experienceRequired}`]].filter(([, v]) => v).map(([I, v]) => (
-              <Box key={v} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.25, py: 0.5, borderRadius: '999px', bgcolor: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)', fontFamily: T.text, fontSize: 12.5, fontWeight: 600 }}>
-                <I sx={{ fontSize: 15, color: '#3EE0B5' }} />{v}
+            {[[tx.placeIcon, selectedJob.location], [tx.trendingUpIcon, selectedJob.experienceRequired && `Experience: ${selectedJob.experienceRequired}`]].filter(([, v]) => v).map(([I, v]) => (
+              <Box key={v} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.25, py: 0.5, borderRadius: '999px', bgcolor: 'rgb(var(--gx-onDark-rgb) / .08)', border: '1px solid rgb(var(--gx-onDark-rgb) / .14)', fontFamily: T.text, fontSize: 12.5, fontWeight: 600 }}>
+                <I sx={{ fontSize: 15, color: 'var(--gx-mint)' }} />{v}
               </Box>
             ))}
           </Box>
@@ -597,18 +602,18 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
       <Box sx={{ p: { xs: 3, md: 4 } }}>
         {!selectedJob && (
           <Alert severity="warning" sx={{ mb: 3, borderRadius: '14px' }}>
-            No job selected. Please close this and pick a role to apply for.
+            {tx.noJobSelectedPlease}
           </Alert>
         )}
 
         {currentKey !== 'submitted' && (
-          <Box sx={{ mb: 3.5 }} aria-label={`Step ${activeStep + 1} of ${stepDefs.length - 1}`}>
+          <Box sx={{ mb: 3.5 }} aria-label={fill(tx.stepValueOfValue2, { value: activeStep + 1, value2: stepDefs.length - 1 })}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, mb: 1.25 }}>
               <Typography sx={{ fontFamily: T.text, fontSize: 12.5, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: T.accentDark }}>
-                Step {activeStep + 1} of {stepDefs.length - 1}
+                {tx.step}{' '}{activeStep + 1}{' '}{tx.of}{' '}{stepDefs.length - 1}
               </Typography>
               <Typography sx={{ fontFamily: T.text, fontSize: 13, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {stepDefs[activeStep + 1] && stepDefs[activeStep + 1].key !== 'submitted' ? `Next: ${stepDefs[activeStep + 1].label}` : 'Last step'}
+                {stepDefs[activeStep + 1] && stepDefs[activeStep + 1].key !== 'submitted' ? `Next: ${stepDefs[activeStep + 1].label}` : tx.lastStep}
               </Typography>
             </Box>
             <Box sx={{ display: 'flex', gap: 0.75 }}>
@@ -651,7 +656,7 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, mt: 4, pt: 3, borderTop: `1px solid ${T.lineSolid}` }}>
             <Button onClick={handleBack} disabled={activeStep === 0} startIcon={<ArrowBackRoundedIcon />}
               sx={{ ...pillBtn, color: T.accentDark, border: `1.5px solid ${T.lineSolid}`, '&.Mui-disabled': { opacity: 0.4, color: T.muted } }}>
-              Back
+              {tx.back}
             </Button>
 
             {activeStep === stepDefs.length - 2 ? (
@@ -660,10 +665,10 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
                 disableElevation
                 onClick={handleSubmit}
                 disabled={isSubmitting || !selectedJob}
-                endIcon={isSubmitting ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SendIcon />}
-                sx={{ ...pillBtn, background: T.gradient, color: '#fff', boxShadow: '0 16px 30px -14px rgba(26,201,159,.85)', '&.Mui-disabled': { color: '#fff', opacity: 0.7 } }}
+                endIcon={isSubmitting ? <CircularProgress size={16} sx={{ color: 'var(--gx-onDark)' }} /> : <tx.sendIcon />}
+                sx={{ ...pillBtn, background: T.gradient, color: 'var(--gx-onDark)', boxShadow: '0 16px 30px -14px rgb(var(--gx-accent-rgb) / .85)', '&.Mui-disabled': { color: 'var(--gx-onDark)', opacity: 0.7 } }}
               >
-                {isSubmitting ? 'Submitting…' : 'Submit application'}
+                {isSubmitting ? tx.submitting : tx.submitApplication}
               </Button>
             ) : (
               <Button
@@ -671,9 +676,9 @@ const ApplicationForm = ({ open, onClose, selectedJob, onSuccess, onError }) => 
                 disableElevation
                 onClick={handleNext}
                 endIcon={<ArrowForwardRoundedIcon />}
-                sx={{ ...pillBtn, background: T.gradient, color: '#fff', boxShadow: '0 16px 30px -14px rgba(26,201,159,.85)' }}
+                sx={{ ...pillBtn, background: T.gradient, color: 'var(--gx-onDark)', boxShadow: '0 16px 30px -14px rgb(var(--gx-accent-rgb) / .85)' }}
               >
-                Continue
+                {tx.continue}
               </Button>
             )}
           </Box>

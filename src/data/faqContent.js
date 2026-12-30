@@ -1,13 +1,13 @@
 // FAQ content, carried over word for word from the previous FAQ page
 // (only "ESG Link" was renamed to the product name "ESGLink").
-// Icons are mapped to MUI icons in components/Faq/FaqPage.js.
+// Icons: names from src/site/icons.js.
 export const FAQ_UPDATED = 'September 24, 2025';
 
 export const FAQ = [
   {
     "key": "about",
     "title": "About Greon Xpert",
-    "icon": "business",
+    "icon": "icon:BusinessRounded",
     "items": [
       {
         "q": "What is Greon Xpert?",
@@ -30,7 +30,7 @@ export const FAQ = [
   {
     "key": "products",
     "title": "Our Products & Solutions",
-    "icon": "eco",
+    "icon": "icon:EnergySavingsLeafOutlined",
     "items": [
       {
         "q": "What is Zero Carbon?",
@@ -53,7 +53,7 @@ export const FAQ = [
   {
     "key": "technology",
     "title": "Technology & Standards",
-    "icon": "tech",
+    "icon": "icon:MemoryRounded",
     "items": [
       {
         "q": "What technologies power your solutions?",
@@ -76,7 +76,7 @@ export const FAQ = [
   {
     "key": "implementation",
     "title": "Implementation & Integration",
-    "icon": "integration",
+    "icon": "icon:IntegrationInstructionsOutlined",
     "items": [
       {
         "q": "How long does implementation take?",
@@ -99,7 +99,7 @@ export const FAQ = [
   {
     "key": "pricing",
     "title": "Pricing & Plans",
-    "icon": "pricing",
+    "icon": "icon:RequestQuoteOutlined",
     "items": [
       {
         "q": "How is your pricing structured?",
@@ -122,7 +122,7 @@ export const FAQ = [
   {
     "key": "support",
     "title": "Support & Services",
-    "icon": "support",
+    "icon": "icon:SupportAgentOutlined",
     "items": [
       {
         "q": "What support do you provide after implementation?",

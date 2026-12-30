@@ -7,6 +7,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Globe from 'react-globe.gl';
 import * as THREE from 'three';
+import { H, getContent, alpha, useSiteVersion } from '../../site/runtime';
+import pageCopy from '../../content/scenes';
 
 const FALLBACK = [
   { lat: 10.8505, lng: 76.2711, name: 'India', projects: [] },
@@ -18,24 +20,25 @@ const FALLBACK = [
 
 const CSS = `
 .gx-marker{position:relative;width:0;height:0;pointer-events:auto;cursor:pointer}
-.gx-dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#E5484D;border:2px solid #fff;box-shadow:0 0 0 4px rgba(229,72,77,.25),0 4px 12px rgba(0,0,0,.25)}
-.gx-dot::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(229,72,77,.55);animation:gxPulse 2s ease-out infinite}
+.gx-dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--gx-danger);border:2px solid #fff;box-shadow:0 0 0 4px rgb(var(--gx-danger-rgb) / .25),0 4px 12px rgba(0,0,0,.25)}
+.gx-dot::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgb(var(--gx-danger-rgb) / .55);animation:gxPulse 2s ease-out infinite}
 @keyframes gxPulse{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
-.gx-tip{position:absolute;left:14px;bottom:10px;min-width:170px;max-width:240px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.96);border:1px solid rgba(26,201,159,.35);box-shadow:0 18px 40px -18px rgba(14,90,74,.55);font-family:Inter,Poppins,sans-serif;color:#0F2A24;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:5}
+.gx-tip{position:absolute;left:14px;bottom:10px;min-width:170px;max-width:240px;padding:10px 12px;border-radius:14px;background:rgb(var(--gx-card-rgb) / .96);border:1px solid rgb(var(--gx-accent-rgb) / .35);box-shadow:0 18px 40px -18px rgb(var(--gx-shade-rgb) / .55);font-family:var(--gx-font-text);color:var(--gx-ink);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:5}
 .gx-marker:hover .gx-tip,.gx-marker:focus-within .gx-tip,.gx-marker.open .gx-tip{opacity:1;transform:none}
 .gx-marker:hover,.gx-marker.open{z-index:10}
 .gx-marker.left .gx-tip{left:auto;right:14px}
-.gx-tip b{display:block;font-family:Poppins,Inter,sans-serif;font-size:13.5px;margin-bottom:2px}
-.gx-tip small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#0E9A78;font-weight:700;margin-bottom:4px}
-.gx-tip ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.45;color:#3E5550}
+.gx-tip b{display:block;font-family:var(--gx-font-head);font-size:13.5px;margin-bottom:2px}
+.gx-tip small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gx-accentDark);font-weight:700;margin-bottom:4px}
+.gx-tip ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.45;color:var(--gx-body)}
 .gx-btn{all:unset;position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%}
-.gx-btn:focus-visible{outline:3px solid #1AC99F}
+.gx-btn:focus-visible{outline:3px solid var(--gx-accent)}
 @media (max-width: 600px){.gx-tip{min-width:150px;max-width:175px}}
 @media (prefers-reduced-motion: reduce){.gx-dot::after{animation:none}}
 `;
 
 // Group projects that share a place into one marker.
 function toMarkers(projects = []) {
+  const tx = getContent(pageCopy, 'toMarkers');
   const map = new Map();
   projects.forEach((p) => {
     const c = Array.isArray(p.coordinates) ? p.coordinates : null; // stored as [lng, lat]
@@ -43,7 +46,7 @@ function toMarkers(projects = []) {
     const lng = +c[0];
     const lat = +c[1];
     const key = `${lat.toFixed(1)},${lng.toFixed(1)}`;
-    const name = p.location || p.region || 'Project location';
+    const name = p.location || p.region || tx.projectLocation;
     if (!map.has(key)) map.set(key, { lat, lng, name, projects: [] });
     map.get(key).projects.push(p.title);
   });
@@ -53,6 +56,7 @@ function toMarkers(projects = []) {
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 function markerElement(d) {
+  const tx = getContent(pageCopy, 'markerElement');
   const el = document.createElement('div');
   el.className = 'gx-marker';
   const count = d.projects.length;
@@ -60,7 +64,7 @@ function markerElement(d) {
     <span class="gx-dot"></span>
     <button class="gx-btn" type="button" aria-label="${esc(d.name)}${count ? `: ${count} project${count > 1 ? 's' : ''}` : ''}"></button>
     <span class="gx-tip" role="tooltip">
-      <small>${count ? `${count} project${count > 1 ? 's' : ''}` : 'Engagement region'}</small>
+      <small>${count ? `${count} project${count > 1 ? 's' : ''}` : esc(tx.engagementRegion)}</small>
       <b>${esc(d.name)}</b>
       ${count ? `<ul>${d.projects.slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join('')}${count > 4 ? `<li>+${count - 4} more</li>` : ''}</ul>` : ''}
     </span>`;
@@ -131,15 +135,17 @@ export default function HeroGlobe({ projects = [], opacity = 1 }) {
   const place = (m) => { const box = wrap.current && wrap.current.getBoundingClientRect(); const r = m.getBoundingClientRect(); if (box) m.classList.toggle('left', r.left > Math.min(box.right, window.innerWidth) - (window.innerWidth < 600 ? 200 : 270)); };
   const pause = (on) => { const g = globe.current; if (g) g.controls().autoRotate = !on && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
+  useSiteVersion(); // redraw when the theme changes
+  const accent = H.accent;
   const hub = markers[0];
   const arcs = useMemo(() => markers.slice(1).map((l) => ({
     startLat: hub.lat, startLng: hub.lng, endLat: l.lat, endLng: l.lng,
-    color: ['rgba(26,201,159,0.9)', 'rgba(46,139,139,0.3)'],
-  })), [markers, hub]);
+    color: [alpha(accent, 0.9), alpha(H.teal, 0.3)],
+  })), [markers, hub, accent]);
   const rings = useMemo(() => markers.map((l) => ({ lat: l.lat, lng: l.lng })), [markers]);
 
   // transparent skeleton sphere
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ color: '#1AC99F', transparent: true, opacity: 0.05, depthWrite: false }), []);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.05, depthWrite: false }), [accent]);
 
   return (
     <div ref={wrap} style={{ position: 'absolute', inset: 0, opacity }}
@@ -156,12 +162,12 @@ export default function HeroGlobe({ projects = [], opacity = 1 }) {
           globeMaterial={material}
           showGraticules
           showAtmosphere
-          atmosphereColor="#7BE7C9"
+          atmosphereColor={H.mintText}
           atmosphereAltitude={0.14}
           polygonsData={countries}
-          polygonCapColor={() => 'rgba(26,201,159,0.06)'}
-          polygonSideColor={() => 'rgba(26,201,159,0.02)'}
-          polygonStrokeColor={() => 'rgba(14,154,120,0.85)'}
+          polygonCapColor={() => alpha(accent, 0.06)}
+          polygonSideColor={() => alpha(accent, 0.02)}
+          polygonStrokeColor={() => alpha(H.accentDark, 0.85)}
           polygonAltitude={0.006}
           arcsData={arcs}
           arcColor="color"
@@ -171,7 +177,7 @@ export default function HeroGlobe({ projects = [], opacity = 1 }) {
           arcStroke={0.5}
           arcAltitudeAutoScale={0.45}
           ringsData={rings}
-          ringColor={() => (t) => `rgba(229,72,77,${0.8 * (1 - t)})`}
+          ringColor={() => (t) => alpha(H.danger, 0.8 * (1 - t))}
           ringMaxRadius={4}
           ringPropagationSpeed={1.4}
           ringRepeatPeriod={1800}

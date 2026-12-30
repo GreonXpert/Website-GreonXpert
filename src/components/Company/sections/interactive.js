@@ -7,6 +7,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { T } from '../../Home/common';
+import { getContent, useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/site';
 
 const finePointer = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
@@ -14,7 +16,7 @@ const finePointer = () => typeof window !== 'undefined' && window.matchMedia?.('
  * Card that tilts toward the cursor and shows a soft spotlight under it.
  * Writes CSS variables straight to the element (no React re-render per move).
  */
-export function TiltCard({ children, max = 8, glow = 'rgba(26,201,159,.20)', sx, radius = '24px', ...rest }) {
+export function TiltCard({ children, max = 8, glow = 'rgb(var(--gx-accent-rgb) / .20)', sx, radius = '24px', ...rest }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const onMove = (e) => {
@@ -75,13 +77,16 @@ export function ScrollProgress() {
   const x = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
   return (
     <Box component={motion.div} aria-hidden style={{ scaleX: x }}
-      sx={{ position: 'fixed', top: 0, left: 0, right: 0, height: 3, zIndex: 1400, transformOrigin: '0 50%', background: 'linear-gradient(90deg,#1AC99F,#2E8B8B,#3EE0B5)', boxShadow: '0 0 12px rgba(26,201,159,.6)' }} />
+      sx={{ position: 'fixed', top: 0, left: 0, right: 0, height: 3, zIndex: 1400, transformOrigin: '0 50%', background: 'linear-gradient(90deg,var(--gx-accent),var(--gx-teal),var(--gx-mint))', boxShadow: '0 0 12px rgb(var(--gx-accent-rgb) / .6)' }} />
   );
 }
 
 // Friendly names for common section ids; anything else is humanised.
-const LABELS = { hero: 'Top', why: 'Why GreOn', work: 'Selected work', corporate: 'Company info', delivery: 'How we deliver', advisors: 'Advisors', advisory: 'Advisory', insights: 'Insights', footprint: 'Footprint', closing: 'Get in touch', recognition: 'Recognition' };
-const humanise = (id) => LABELS[id] || id.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+
+const humanise = (id) => {
+  const LABELS = getContent(pageCopy, 'labels');
+  return LABELS[id] || id.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+};
 const labelFor = (el) => el.dataset.navLabel || el.getAttribute('aria-label') || humanise(el.id);
 
 /** Every top-level section with an id on the current page, in order. */
@@ -99,6 +104,7 @@ function discover() {
  * client-rendered content arrives). Hidden when a page has fewer than three.
  */
 export function SectionNav({ items: given, pathKey }) {
+  const tx = useContent(pageCopy, 'sectionNav');
   const [found, setFound] = useState([]);
   const items = given || found;
   const [active, setActive] = useState(null);
@@ -126,9 +132,9 @@ export function SectionNav({ items: given, pathKey }) {
 
   if (items.length < 3) return null;
   return (
-    <Box component="nav" aria-label="Page sections"
+    <Box component="nav" aria-label={tx.pageSectionsAria}
       sx={{ position: 'fixed', right: 22, top: '50%', transform: 'translateY(-50%)', zIndex: 1200, display: { xs: 'none', lg: 'flex' }, flexDirection: 'column', gap: 1.25,
-        p: 1, borderRadius: '999px', bgcolor: 'rgba(255,255,255,.55)', backdropFilter: 'blur(10px)', border: `1px solid ${T.line}`, boxShadow: '0 10px 30px -18px rgba(6,46,40,.5)' }}>
+        p: 1, borderRadius: '999px', bgcolor: 'rgb(var(--gx-card-rgb) / .55)', backdropFilter: 'blur(10px)', border: `1px solid ${T.line}`, boxShadow: '0 10px 30px -18px rgb(var(--gx-dark-rgb) / .5)' }}>
       {items.map((it) => {
         const on = it.id === active;
         return (
@@ -136,8 +142,8 @@ export function SectionNav({ items: given, pathKey }) {
             onClick={(e) => { e.preventDefault(); document.getElementById(it.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
             sx={{
               position: 'relative', display: 'grid', placeItems: 'center', width: 18, height: 18,
-              '&::before': { content: '""', width: on ? 10 : 6, height: on ? 10 : 6, borderRadius: '50%', background: on ? T.gradient : 'rgba(14,90,74,.35)', boxShadow: on ? '0 0 0 4px rgba(26,201,159,.2)' : 'none', transition: 'all .3s' },
-              '& .lbl': { position: 'absolute', right: 30, whiteSpace: 'nowrap', px: 1.25, py: 0.5, borderRadius: '8px', bgcolor: T.dark, color: '#fff', fontFamily: T.text, fontSize: 12, fontWeight: 600, opacity: 0, transform: 'translateX(6px)', transition: 'all .25s', pointerEvents: 'none' },
+              '&::before': { content: '""', width: on ? 10 : 6, height: on ? 10 : 6, borderRadius: '50%', background: on ? T.gradient : 'rgb(var(--gx-shade-rgb) / .35)', boxShadow: on ? '0 0 0 4px rgb(var(--gx-accent-rgb) / .2)' : 'none', transition: 'all .3s' },
+              '& .lbl': { position: 'absolute', right: 30, whiteSpace: 'nowrap', px: 1.25, py: 0.5, borderRadius: '8px', bgcolor: T.dark, color: 'var(--gx-onDark)', fontFamily: T.text, fontSize: 12, fontWeight: 600, opacity: 0, transform: 'translateX(6px)', transition: 'all .25s', pointerEvents: 'none' },
               '&:hover .lbl, &:focus-visible .lbl': { opacity: 1, transform: 'translateX(0)' },
               '&:focus-visible': { outline: `2px solid ${T.accent}`, borderRadius: '50%' },
             }}>

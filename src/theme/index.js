@@ -1,9 +1,16 @@
 // src/theme/index.js
 import { createTheme } from '@mui/material/styles';
-import palette from './palette';
+import basePalette from './palette';
 import typography from './typography';
 
-const theme = createTheme({
+/** MUI theme with the site's brand colours (see src/site/tokens.js). */
+export default function makeTheme(c) {
+  const palette = {
+    ...basePalette,
+    primary: { ...basePalette.primary, main: c.accent, light: c.accentLight, dark: c.accentDark },
+    secondary: { ...basePalette.secondary, main: c.teal },
+  };
+  return createTheme({
   palette,
   typography,
   shape: {
@@ -20,9 +27,9 @@ const theme = createTheme({
           fontSize: '0.7rem',           // scaled to match typography
         },
         contained: {
-          boxShadow: '0px 2px 6px rgba(26, 201, 159, 0.25)', // lighter
+          boxShadow: '0px 2px 6px rgb(var(--gx-accent-rgb) / 0.25)', // lighter
           '&:hover': {
-            boxShadow: '0px 4px 10px rgba(26, 201, 159, 0.35)', // scaled
+            boxShadow: '0px 4px 10px rgb(var(--gx-accent-rgb) / 0.35)', // scaled
           },
         },
       },
@@ -70,6 +77,5 @@ const theme = createTheme({
       },
     },
   },
-});
-
-export default theme;
+  });
+}

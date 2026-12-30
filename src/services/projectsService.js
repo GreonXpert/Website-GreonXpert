@@ -23,6 +23,14 @@ const images = (p) => {
   return [...new Set(out.filter(Boolean))];
 };
 
+// Colours a project gets when nobody chose any (backend defaults) are ignored.
+const UNSET = new Set(['', '#1976D2', '#1AC99F', '#E3F2FD', '#667EEA', '#764BA2']);
+const chosen = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') && !UNSET.has(v.toUpperCase()) ? v : '');
+function styleOf(st = {}) {
+  const from = chosen(st.gradient?.from); const to = chosen(st.gradient?.to);
+  return { ink: chosen(st.color), accent: chosen(st.accent), bg: chosen(st.bg), gradient: from && to ? [from, to] : null };
+}
+
 export function normalizeProject(p) {
   const coords = Array.isArray(p.coordinates) && p.coordinates.length >= 2 && (p.coordinates[0] || p.coordinates[1]) ? p.coordinates.map(Number) : null;
   return {
@@ -46,6 +54,7 @@ export function normalizeProject(p) {
     order: p.order ?? 0,
     coordinates: coords,
     images: images(p),
+    style: styleOf(p.style || undefined),
   };
 }
 

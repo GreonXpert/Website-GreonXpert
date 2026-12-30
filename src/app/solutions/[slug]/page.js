@@ -2,15 +2,20 @@
 import { notFound } from 'next/navigation';
 import SolutionDetail from '../../../components/Solutions/SolutionDetail';
 import { loadSolutions } from '../../../services/solutionsService';
+import { withItems } from '../../../site/items';
+import { loadSite, seoMeta } from '../../../site/server';
 import { SITE_URL } from '../../../lib/site';
 
 export const revalidate = 60;
 
-const getData = () => loadSolutions({ next: { revalidate: 60 } });
+async function getData() {
+  const [{ solutions }, site] = await Promise.all([loadSolutions({ next: { revalidate: 60 } }), loadSite()]);
+  return { solutions: withItems(site, 'solution', solutions) };
+}
 
 function relatedFor(s, all) {
   const byKey = Object.fromEntries(all.map((x) => [x.key, x]));
-  const keys = s.kind === 'Service'
+  const keys = s.kind === 'Service' && !(s.related || []).length
     ? [s.product, ...all.filter((x) => x.kind === 'Service' && x.product === s.product && x.key !== s.key).map((x) => x.key)]
     : s.related || [];
   return [...new Set(keys)].map((k) => byKey[k]).filter(Boolean).slice(0, 3);
@@ -21,12 +26,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const s = solutions.find((x) => x.key === slug);
   if (!s) return { title: 'Solution not found' };
-  return {
-    title: { absolute: s.seo.title },
-    description: s.seo.description,
-    alternates: { canonical: `/solutions/${s.key}` },
-    openGraph: { title: s.seo.title, description: s.seo.description, url: `${SITE_URL}/solutions/${s.key}` },
-  };
+  return seoMeta(s.seo, `/solutions/${s.key}`, SITE_URL);
 }
 
 // SoftwareApplication for products, Service for services (brief §8); FAQPage when FAQs show.

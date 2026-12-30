@@ -1,16 +1,17 @@
 // Projects — server-rendered from the approved project records (refreshed every 60 s).
 import ProjectsPage from '../../components/Projects/ProjectsPage';
 import { loadProjects } from '../../services/projectsService';
+import page from '../../content/projects';
+import { withItems } from '../../site/items';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
 
 export const revalidate = 60;
 
-export const metadata = {
-  title: 'Projects',
-  description: 'Selected engagements across carbon inventories, reduction programmes and climate project development.',
-  alternates: { canonical: '/projects' },
-  openGraph: { title: 'Projects | GreOn Xpert', url: `${SITE_URL}/projects` },
-};
+export async function generateMetadata() {
+  const content = contentFor(await loadSite(), page);
+  return seoMeta(content.seo, '/projects', SITE_URL);
+}
 
 function jsonLd(projects) {
   return JSON.stringify({
@@ -22,7 +23,8 @@ function jsonLd(projects) {
 }
 
 export default async function Page() {
-  const { ok, projects } = await loadProjects({ next: { revalidate: 60 } });
+  const [{ ok, projects: records }, site] = await Promise.all([loadProjects({ next: { revalidate: 60 } }), loadSite()]);
+  const projects = withItems(site, 'project', records);
   return (
     <>
       {projects.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(projects) }} />}

@@ -3,12 +3,15 @@
 import { notFound } from 'next/navigation';
 import ProjectDetailPage from '../../../components/Projects/ProjectDetailPage';
 import { loadProjects } from '../../../services/projectsService';
+import { withItems } from '../../../site/items';
+import { loadSite, seoMeta } from '../../../site/server';
 import { SITE_URL } from '../../../lib/site';
 
 export const revalidate = 60;
 
 async function find(id) {
-  const { ok, projects } = await loadProjects({ next: { revalidate: 60 } });
+  const [{ ok, projects: records }, site] = await Promise.all([loadProjects({ next: { revalidate: 60 } }), loadSite()]);
+  const projects = withItems(site, 'project', records);
   const i = projects.findIndex((p) => String(p.id) === String(id));
   return { ok, projects, i };
 }
@@ -17,8 +20,8 @@ export async function generateMetadata({ params }) {
   const { projects, i } = await find((await params).id);
   const p = projects[i];
   if (!p) return { title: 'Project', alternates: { canonical: '/projects' } };
-  const description = [p.category, p.role, p.standard, p.location].filter(Boolean).join(' · ');
-  return { title: p.title, description, alternates: { canonical: `/projects/${p.id}` }, openGraph: { title: `${p.title} | GreOn Xpert`, description, url: `${SITE_URL}/projects/${p.id}` } };
+  const description = p.seo?.description || [p.category, p.role, p.standard, p.location].filter(Boolean).join(' · ');
+  return seoMeta({ title: p.seo?.title || `${p.title} · GreOn Xpert`, description, image: p.seo?.image }, `/projects/${p.id}`, SITE_URL);
 }
 
 export default async function Page({ params }) {

@@ -1,8 +1,15 @@
 import LegalPage from '../../components/Legal/LegalPage';
-import { COOKIES } from '../../data/legalContent';
+import page from '../../content/legal';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
+import { SITE_URL } from '../../lib/site';
 
-export const metadata = { title: 'Cookie policy', description: 'What the GreOn Xpert website stores in your browser, which outside services are involved, and how to control it.', alternates: { canonical: '/cookie-policy' } };
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const content = contentFor(await loadSite(), page);
+  return seoMeta(content.docs.cookies.seo, '/cookie-policy', SITE_URL);
+}
 
 export default function Page() {
-  return <LegalPage doc={COOKIES} />;
+  return <LegalPage name="cookies" />;
 }

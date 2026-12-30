@@ -3,18 +3,20 @@
 // evidence line under the scattered half, AEO answer block.
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import { T, Section, SectionHeader, ArrowLink, Reveal, cardSx } from '../common';
 import { GovernanceFlow } from './diagrams';
+import { useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/home';
 
 const YEAR_MS = 365 * 24 * 3600 * 1000;
-const SOURCE_COLORS = ['#F59E0B', '#60A5FA', '#A78BFA', '#F472B6', '#94A3B8'];
+const SOURCE_COLORS = ['var(--gx-amber)', 'var(--gx-blue)', 'var(--gx-violet)', 'var(--gx-pink)', 'var(--gx-slate)'];
 
 // Hide the external figure when it has not been reviewed within 12 months (brief comment).
 export const evidenceIsFresh = (ev) =>
   !!(ev && ev.visible && ev.value && ev.reviewedAt && Date.now() - new Date(ev.reviewedAt).getTime() < YEAR_MS);
 
 export default function ProblemSection({ problem }) {
+  const tx = useContent(pageCopy, 'ui.problemSection');
   const ev = problem.evidence || {};
   const showEvidence = evidenceIsFresh(ev);
   return (
@@ -25,10 +27,10 @@ export default function ProblemSection({ problem }) {
         {/* scattered sources */}
         <Reveal>
           <Box sx={{ ...cardSx, '&:hover': {} }}>
-            <Typography sx={{ fontFamily: T.text, fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.muted, mb: 2 }}>Scattered across teams</Typography>
+            <Typography sx={{ fontFamily: T.text, fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.muted, mb: 2 }}>{tx.scatteredAcrossTeams}</Typography>
             <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.1 }}>
               {problem.sources.map((s, i) => (
-                <Box component="li" key={s} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.75, py: 1.1, borderRadius: '12px', bgcolor: 'rgba(255,255,255,0.8)', border: `1px dashed ${T.lineSolid}`, fontFamily: T.text, fontSize: 14.5, color: T.body, transform: `rotate(${[-1.2, 0.8, -0.5, 1, -0.8][i % 5]}deg)` }}>
+                <Box component="li" key={s} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.75, py: 1.1, borderRadius: '12px', bgcolor: 'rgb(var(--gx-card-rgb) / 0.8)', border: `1px dashed ${T.lineSolid}`, fontFamily: T.text, fontSize: 14.5, color: T.body, transform: `rotate(${[-1.2, 0.8, -0.5, 1, -0.8][i % 5]}deg)` }}>
                   <Box aria-hidden sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: SOURCE_COLORS[i % SOURCE_COLORS.length], flexShrink: 0 }} />
                   {s}
                 </Box>
@@ -37,12 +39,12 @@ export default function ProblemSection({ problem }) {
           </Box>
           {showEvidence && (
             <Box sx={{ mt: 2.5, display: 'flex', gap: 1.75, alignItems: 'flex-start' }}>
-              <Typography sx={{ fontFamily: T.head, fontWeight: 800, fontSize: 36, lineHeight: 1, background: 'linear-gradient(135deg,#F59E0B,#EF4444)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{ev.value}</Typography>
+              <Typography sx={{ fontFamily: T.head, fontWeight: 800, fontSize: 36, lineHeight: 1, background: 'linear-gradient(135deg,var(--gx-amber),var(--gx-dangerDot))', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{ev.value}</Typography>
               <Box>
                 <Typography sx={{ fontFamily: T.text, fontSize: 14.5, color: T.body, lineHeight: 1.55 }}>{ev.text}</Typography>
                 {ev.sourceLabel && (
                   <Typography sx={{ fontFamily: T.text, fontSize: 12.5, color: T.muted, mt: 0.5 }}>
-                    Source:{' '}
+                    {tx.source}{' '}
                     {ev.sourceUrl ? <Box component="a" href={ev.sourceUrl} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit' }}>{ev.sourceLabel}</Box> : ev.sourceLabel}
                   </Typography>
                 )}
@@ -56,12 +58,12 @@ export default function ProblemSection({ problem }) {
 
         {/* governed outputs */}
         <Reveal delay={0.1}>
-          <Box sx={{ ...cardSx, '&:hover': {}, borderColor: 'rgba(26,201,159,0.35)' }}>
-            <Typography sx={{ fontFamily: T.text, fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.accentDark, mb: 2 }}>Governed outputs</Typography>
+          <Box sx={{ ...cardSx, '&:hover': {}, borderColor: 'rgb(var(--gx-accent-rgb) / 0.35)' }}>
+            <Typography sx={{ fontFamily: T.text, fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.accentDark, mb: 2 }}>{tx.governedOutputs}</Typography>
             <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.5 }}>
               {problem.outputs.map((o) => (
                 <Box component="li" key={o} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, fontFamily: T.text, fontSize: 16, fontWeight: 600, color: T.ink }}>
-                  <CheckCircleRoundedIcon sx={{ color: T.accent, fontSize: 22 }} aria-hidden />{o}
+                  <tx.checkCircleIcon sx={{ color: T.accent, fontSize: 22 }} aria-hidden />{o}
                 </Box>
               ))}
             </Box>

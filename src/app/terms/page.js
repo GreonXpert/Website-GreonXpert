@@ -1,8 +1,15 @@
 import LegalPage from '../../components/Legal/LegalPage';
-import { TERMS } from '../../data/legalContent';
+import page from '../../content/legal';
+import { contentFor, loadSite, seoMeta } from '../../site/server';
+import { SITE_URL } from '../../lib/site';
 
-export const metadata = { title: 'Terms of service', description: 'Terms of service for the GreOn Xpert website.', alternates: { canonical: '/terms' } };
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const content = contentFor(await loadSite(), page);
+  return seoMeta(content.docs.terms.seo, '/terms', SITE_URL);
+}
 
 export default function Page() {
-  return <LegalPage doc={TERMS} />;
+  return <LegalPage name="terms" />;
 }

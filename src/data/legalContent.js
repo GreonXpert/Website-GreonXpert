@@ -10,13 +10,15 @@
 // · { cookies } cookie table · { links } external links
 
 // Shared by all four documents, and the same as the Contact page and footer.
-const ADDRESS = 'Door No. 230/A6, Pallath Heights, Fact Road, Kalamassery, Kanayannur, Ernakulam 683104';
-const EMAIL = 'info@greonxpert.com';
+const ADDRESS = '{{address}}';
+const EMAIL = '{{email}}';
 const UPDATED = 'December 23, 2026';
 const CONTACT_URL = 'www.greonxpert.com/contact-us';
 
 export const PRIVACY = {
+  seo: { title: 'Privacy policy · GreOn Xpert', description: 'How GreOn Xpert collects, uses and protects personal data.', image: 'img:' },
   key: 'privacy',
+  tabIcon: 'icon:ShieldOutlined',
   path: '/privacy-policy',
   title: 'Privacy Policy',
   tab: 'Privacy',
@@ -24,9 +26,9 @@ export const PRIVACY = {
   updated: UPDATED,
   footnote: `This Privacy Policy was last updated on ${UPDATED}. We may update this policy from time to time to reflect changes in our practices or applicable laws.`,
   glance: [
-    ['data', 'What we collect', 'Details you send through our contact and job application forms, plus basic technical details.'],
-    ['person', 'Why we use it', 'To reply to your enquiry or to consider your job application.'],
-    ['gavel', 'Your control', 'Ask to see, correct or erase your data, or withdraw your consent, by email.'],
+    ['icon:DataUsageRounded', 'What we collect', 'Details you send through our contact and job application forms, plus basic technical details.'],
+    ['icon:PersonOutlineRounded', 'Why we use it', 'To reply to your enquiry or to consider your job application.'],
+    ['icon:GavelRounded', 'Your control', 'Ask to see, correct or erase your data, or withdraw your consent, by email.'],
   ],
   contact: {
     title: 'Questions About Your Privacy?',
@@ -37,7 +39,7 @@ export const PRIVACY = {
   },
   sections: [
     {
-      id: 'overview', title: 'Privacy Overview', icon: 'policy',
+      id: 'overview', title: 'Privacy Overview', icon: 'icon:PolicyOutlined',
       blocks: [
         'This Privacy Policy describes how Greon Xpert Pvt Ltd ("we", "us", or "our") collects, uses, and discloses your personal information when you visit www.greonxpert.com, contact us through it, or apply for a job on it.',
         'This website does not sell products, take payments or offer visitor accounts. If you use one of our software products, the terms and notices provided with that product apply to it.',
@@ -45,7 +47,7 @@ export const PRIVACY = {
       ],
     },
     {
-      id: 'collection', title: 'Information We Collect', icon: 'data',
+      id: 'collection', title: 'Information We Collect', icon: 'icon:DataUsageRounded',
       blocks: [
         { h: 'When you contact us' },
         { list: [
@@ -64,7 +66,7 @@ export const PRIVACY = {
       ],
     },
     {
-      id: 'usage', title: 'How We Use Your Information', icon: 'person',
+      id: 'usage', title: 'How We Use Your Information', icon: 'icon:PersonOutlineRounded',
       blocks: [
         { items: [
           ['Answering enquiries', 'We use your contact details and message to route your enquiry to the right person, reply to you and send you a confirmation email.'],
@@ -75,7 +77,7 @@ export const PRIVACY = {
       ],
     },
     {
-      id: 'cookies', title: 'Cookies, Maps and Videos', icon: 'cookie',
+      id: 'cookies', title: 'Cookies, Maps and Videos', icon: 'icon:CookieOutlined',
       blocks: [
         'This website does not use advertising or analytics cookies.',
         'Some pages show maps from Mapbox, or videos from YouTube or Vimeo. When these load, your browser connects to that provider, which receives your IP address and browser details and may store cookies or other data in your browser. The provider’s own privacy policy applies.',
@@ -83,7 +85,7 @@ export const PRIVACY = {
       ],
     },
     {
-      id: 'disclosure', title: 'How We Share Your Information', icon: 'share',
+      id: 'disclosure', title: 'How We Share Your Information', icon: 'icon:ShareOutlined',
       blocks: [
         'We may disclose your personal information in the following circumstances:',
         { list: [
@@ -96,7 +98,7 @@ export const PRIVACY = {
       ],
     },
     {
-      id: 'rights', title: 'Your Rights and Choices', icon: 'gavel',
+      id: 'rights', title: 'Your Rights and Choices', icon: 'icon:GavelRounded',
       blocks: [
         'Depending on your location, you may have the following rights regarding your personal information:',
         { items: [
@@ -110,7 +112,7 @@ export const PRIVACY = {
       ],
     },
     {
-      id: 'security', title: 'Data Security & Retention', icon: 'shield',
+      id: 'security', title: 'Data Security & Retention', icon: 'icon:ShieldOutlined',
       blocks: [
         'We implement appropriate technical and organizational security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. However, no security measures are perfect or impenetrable.',
         'We retain your personal information for as long as necessary to answer your enquiry or complete recruitment, comply with legal obligations, resolve disputes, and enforce our agreements. The retention period varies depending on the type of information and the purpose for which it was collected.',
@@ -121,7 +123,9 @@ export const PRIVACY = {
 };
 
 export const TERMS = {
+  seo: { title: 'Terms of service · GreOn Xpert', description: 'Terms of service for the GreOn Xpert website.', image: 'img:' },
   key: 'terms',
+  tabIcon: 'icon:GavelRounded',
   path: '/terms',
   title: 'Terms and Conditions',
   tab: 'Terms',
@@ -129,9 +133,9 @@ export const TERMS = {
   updated: UPDATED,
   footnote: `These Terms and Conditions were last updated on ${UPDATED}. We may update these terms from time to time to reflect changes in our practices or applicable laws.`,
   glance: [
-    ["person","Who can use the site","You must be over 18 and agree to these terms."],
-    ["bank","Governing law","These terms are governed by the laws of Kerala, India."],
-    ["update","Changes","We make reasonable efforts to give 30 days’ notice of material changes."],
+    ['icon:PersonOutlineRounded', "Who can use the site","You must be over 18 and agree to these terms."],
+    ['icon:AccountBalanceOutlined', "Governing law","These terms are governed by the laws of Kerala, India."],
+    ['icon:UpdateRounded', "Changes","We make reasonable efforts to give 30 days’ notice of material changes."],
   ],
   contact: {
     title: 'Contact Us',
@@ -142,7 +146,7 @@ export const TERMS = {
   },
   sections: [
     {
-      id: 'definitions', title: 'Interpretation and Definitions', icon: 'doc',
+      id: 'definitions', title: 'Interpretation and Definitions', icon: 'icon:DescriptionOutlined',
       blocks: [
         { h: 'Interpretation' },
         'The words of which the initial letter is capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.',
@@ -162,7 +166,7 @@ export const TERMS = {
       ],
     },
     {
-      id: 'acknowledgment', title: 'Acknowledgment', icon: 'person',
+      id: 'acknowledgment', title: 'Acknowledgment', icon: 'icon:PersonOutlineRounded',
       blocks: [
         'These are the Terms and Conditions governing the use of this Service and the agreement that operates between You and the Company. These Terms and Conditions set out the rights and obligations of all users regarding the use of the Service.',
         'Your access to and use of the Service is conditioned on Your acceptance of and compliance with these Terms and Conditions. These Terms and Conditions apply to all visitors, users and others who access or use the Service.',
@@ -172,7 +176,7 @@ export const TERMS = {
       ],
     },
     {
-      id: 'links', title: 'Links to Other Websites', icon: 'link',
+      id: 'links', title: 'Links to Other Websites', icon: 'icon:LinkRounded',
       blocks: [
         'Our Service may contain links to third-party web sites or services that are not owned or controlled by the Company.',
         'The Company has no control over, and assumes no responsibility for, the content, privacy policies, or practices of any third party web sites or services. You further acknowledge and agree that the Company shall not be responsible or liable, directly or indirectly, for any damage or loss caused or alleged to be caused by or in connection with the use of or reliance on any such content, goods or services available on or through any such web sites or services.',
@@ -181,7 +185,7 @@ export const TERMS = {
       ],
     },
     {
-      id: 'termination', title: 'Termination', icon: 'block',
+      id: 'termination', title: 'Termination', icon: 'icon:BlockRounded',
       blocks: [
         'We may terminate or suspend Your access immediately, without prior notice or liability, for any reason whatsoever, including without limitation if You breach these Terms and Conditions.',
         'Upon termination, Your right to use the Service will cease immediately.',
@@ -189,7 +193,7 @@ export const TERMS = {
       ],
     },
     {
-      id: 'liability', title: 'Limitation of Liability', icon: 'warning',
+      id: 'liability', title: 'Limitation of Liability', icon: 'icon:WarningAmberRounded',
       blocks: [
         "Notwithstanding any damages that You might incur, the entire liability of the Company and any of its suppliers under any provision of this Terms and Your exclusive remedy for all of the foregoing shall be limited to the amount actually paid by You through the Service or 100 USD if You haven't purchased anything through the Service.",
         'To the maximum extent permitted by applicable law, in no event shall the Company or its suppliers be liable for any special, incidental, indirect, or consequential damages whatsoever (including, but not limited to, damages for loss of profits, loss of data or other information, for business interruption, for personal injury, loss of privacy arising out of or in any way related to the use of or inability to use the Service, third-party software and/or third-party hardware used with the Service, or otherwise in connection with any provision of this Terms), even if the Company or any supplier has been advised of the possibility of such damages and even if the remedy fails of its essential purpose.',
@@ -198,7 +202,7 @@ export const TERMS = {
       ],
     },
     {
-      id: 'disclaimer', title: '"AS IS" and "AS AVAILABLE" Disclaimer', icon: 'shield',
+      id: 'disclaimer', title: '"AS IS" and "AS AVAILABLE" Disclaimer', icon: 'icon:ShieldOutlined',
       blocks: [
         'The Service is provided to You "AS IS" and "AS AVAILABLE" and with all faults and defects without warranty of any kind. To the maximum extent permitted under applicable law, the Company, on its own behalf and on behalf of its Affiliates and its and their respective licensors and service providers, expressly disclaims all warranties, whether express, implied, statutory or otherwise, with respect to the Service.',
         'Without limitation to the foregoing, the Company provides no warranty or undertaking, and makes no representation of any kind that the Service will meet Your requirements, achieve any intended results, be compatible or work with any other software, applications, systems or services, operate without interruption, meet any performance or reliability standards or be error free or that any errors or defects can or will be corrected.',
@@ -207,14 +211,14 @@ export const TERMS = {
       ],
     },
     {
-      id: 'governing', title: 'Governing Law', icon: 'bank',
+      id: 'governing', title: 'Governing Law', icon: 'icon:AccountBalanceOutlined',
       blocks: [
         'The laws of the Country, excluding its conflicts of law rules, shall govern this Terms and Your use of the Service. Your use of the Application may also be subject to other local, state, national, or international laws.',
         { label: 'Jurisdiction:', note: 'These terms are governed by the laws of Kerala, India.', tone: 'info' },
       ],
     },
     {
-      id: 'disputes', title: 'Disputes Resolution', icon: 'balance',
+      id: 'disputes', title: 'Disputes Resolution', icon: 'icon:BalanceRounded',
       blocks: [
         'If You have any concern or dispute about the Service, You agree to first try to resolve the dispute informally by contacting the Company.',
         { h: 'For European Union (EU) Users' },
@@ -224,7 +228,7 @@ export const TERMS = {
       ],
     },
     {
-      id: 'severability', title: 'Severability and Waiver', icon: 'gavel',
+      id: 'severability', title: 'Severability and Waiver', icon: 'icon:GavelRounded',
       blocks: [
         { h: 'Severability' },
         'If any provision of these Terms is held to be unenforceable or invalid, such provision will be changed and interpreted to accomplish the objectives of such provision to the greatest extent possible under applicable law and the remaining provisions will continue in full force and effect.',
@@ -233,14 +237,14 @@ export const TERMS = {
       ],
     },
     {
-      id: 'translation', title: 'Translation Interpretation', icon: 'translate',
+      id: 'translation', title: 'Translation Interpretation', icon: 'icon:TranslateRounded',
       blocks: [
         'These Terms and Conditions may have been translated if We have made them available to You on our Service. You agree that the original English text shall prevail in the case of a dispute.',
         { label: 'Language:', note: 'English version takes precedence in case of translation discrepancies.', tone: 'info' },
       ],
     },
     {
-      id: 'changes', title: 'Changes to These Terms and Conditions', icon: 'update',
+      id: 'changes', title: 'Changes to These Terms and Conditions', icon: 'icon:UpdateRounded',
       blocks: [
         "We reserve the right, at Our sole discretion, to modify or replace these Terms at any time. If a revision is material We will make reasonable efforts to provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at Our sole discretion.",
         'By continuing to access or use Our Service after those revisions become effective, You agree to be bound by the revised terms. If You do not agree to the new terms, in whole or in part, please stop using the website and the Service.',
@@ -254,7 +258,9 @@ export const TERMS = {
 // cookies; Mapbox keeps a usage id and cached tiles. If analytics, logins or a
 // new embed are added to the site, update this text first.
 export const COOKIES = {
+  seo: { title: 'Cookie policy · GreOn Xpert', description: 'What the GreOn Xpert website stores in your browser, which outside services are involved, and how to control it.', image: 'img:' },
   key: 'cookies',
+  tabIcon: 'icon:CookieOutlined',
   path: '/cookie-policy',
   title: 'Cookies Policy',
   tab: 'Cookies',
@@ -262,9 +268,9 @@ export const COOKIES = {
   updated: UPDATED,
   footnote: `This Cookies Policy was last updated on ${UPDATED}. We may update this policy from time to time to reflect changes in our practices or applicable laws.`,
   glance: [
-    ['cookie', 'No cookies of our own', 'This website does not set cookies for login, advertising or analytics.'],
-    ['web', 'Maps and videos', 'Mapbox, YouTube and Vimeo may store their own data when their content loads.'],
-    ['settings', 'Your choice', 'Block or clear stored data in your browser at any time.'],
+    ['icon:CookieOutlined', 'No cookies of our own', 'This website does not set cookies for login, advertising or analytics.'],
+    ['icon:LanguageRounded', 'Maps and videos', 'Mapbox, YouTube and Vimeo may store their own data when their content loads.'],
+    ['icon:TuneRounded', 'Your choice', 'Block or clear stored data in your browser at any time.'],
   ],
   contact: {
     title: 'Questions About Cookies?',
@@ -275,21 +281,21 @@ export const COOKIES = {
   },
   sections: [
     {
-      id: 'overview', title: 'What Are Cookies?', icon: 'cookie',
+      id: 'overview', title: 'What Are Cookies?', icon: 'icon:CookieOutlined',
       blocks: [
         'Cookies are small files that a website places on your computer or mobile device. Websites can also keep data in your browser in other ways, such as local storage and cached files. This policy covers all of these.',
         { p: 'It applies to www.greonxpert.com, which is run by Greon Xpert Pvt Ltd ("we", "us", or "our"). For how we handle personal information in general, see our Privacy Policy.', link: ['Privacy Policy', '/privacy-policy'] },
       ],
     },
     {
-      id: 'ours', title: 'What We Set', icon: 'shield',
+      id: 'ours', title: 'What We Set', icon: 'icon:ShieldOutlined',
       blocks: [
         'We do not set any cookies of our own on this website. There are no visitor accounts, so there are no login cookies, and we do not use advertising or analytics cookies.',
         'Your browser may keep normal cached copies of our pages and images so that they load faster. We do not use these to identify you.',
       ],
     },
     {
-      id: 'third-party', title: 'Maps and Videos from Other Services', icon: 'web',
+      id: 'third-party', title: 'Maps and Videos from Other Services', icon: 'icon:LanguageRounded',
       blocks: [
         'Some pages show content from other services. When that content loads, your browser connects to the service, which receives your IP address and browser details and may store data in your browser.',
         { cookies: [
@@ -305,7 +311,7 @@ export const COOKIES = {
       ],
     },
     {
-      id: 'choices', title: 'Your Choices', icon: 'settings',
+      id: 'choices', title: 'Your Choices', icon: 'icon:TuneRounded',
       blocks: [
         'You can block cookies and other stored data, or delete what is already there, in your browser settings. Our own pages and forms do not depend on cookies.',
         { label: 'Please note:', note: 'If you block Mapbox, YouTube or Vimeo, the maps or videos may not work.', tone: 'info' },
@@ -320,7 +326,7 @@ export const COOKIES = {
       ],
     },
     {
-      id: 'changes', title: 'Changes to This Policy', icon: 'update',
+      id: 'changes', title: 'Changes to This Policy', icon: 'icon:UpdateRounded',
       blocks: [
         'If we start using cookies or add another service that stores data in your browser, we will update this page. Where the law requires your consent, we will ask for it first.',
       ],
@@ -334,7 +340,9 @@ export const COOKIES = {
 const mail = (subject) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
 
 export const DPDP = {
+  seo: { title: 'DPDP Act notice · GreOn Xpert', description: 'What personal data the GreOn Xpert website collects, why, and how to use your rights under India’s DPDP Act, 2023.', image: 'img:' },
   key: 'dpdp',
+  tabIcon: 'icon:PersonOutlineRounded',
   path: '/dpdp-notice',
   title: 'DPDP Act Notice',
   tab: 'DPDP Act',
@@ -342,9 +350,9 @@ export const DPDP = {
   updated: UPDATED,
   footnote: `This notice was last updated on ${UPDATED}. We will update it when our practices or the law change.`,
   glance: [
-    ["data","Two forms","This notice covers our contact and job application forms."],
-    ["gavel","Five rights","Access, correction, erasure, grievance redressal and nomination."],
-    ["settings","One contact","Send any request or complaint by email."],
+    ['icon:DataUsageRounded', "Two forms","This notice covers our contact and job application forms."],
+    ['icon:GavelRounded', "Five rights","Access, correction, erasure, grievance redressal and nomination."],
+    ['icon:TuneRounded', "One contact","Send any request or complaint by email."],
   ],
   contact: {
     title: 'Questions or requests about your data?',
@@ -355,7 +363,7 @@ export const DPDP = {
   },
   sections: [
     {
-      id: 'about', title: 'About This Notice', icon: 'policy',
+      id: 'about', title: 'About This Notice', icon: 'icon:PolicyOutlined',
       blocks: [
         'The Digital Personal Data Protection Act, 2023 (the "DPDP Act") and the Digital Personal Data Protection Rules, 2025 set out how organisations in India handle digital personal data. Under the DPDP Act you are the "Data Principal", and Greon Xpert Pvt Ltd is the "Data Fiduciary" for personal data collected through www.greonxpert.com.',
         { p: 'This notice covers the contact form and the job application form on this website. Read it together with our Privacy Policy.', link: ['Privacy Policy', '/privacy-policy'] },
@@ -363,7 +371,7 @@ export const DPDP = {
       ],
     },
     {
-      id: 'data', title: 'Personal Data We Collect and Why', icon: 'data',
+      id: 'data', title: 'Personal Data We Collect and Why', icon: 'icon:DataUsageRounded',
       blocks: [
         { h: 'When you contact us' },
         { defs: [
@@ -383,7 +391,7 @@ export const DPDP = {
       ],
     },
     {
-      id: 'consent', title: 'Your Consent and How to Withdraw It', icon: 'person',
+      id: 'consent', title: 'Your Consent and How to Withdraw It', icon: 'icon:PersonOutlineRounded',
       blocks: [
         'We use the details you submit only for the purposes listed above. The job application form asks for your consent before you submit it. When you send us an enquiry, you provide your details voluntarily so that we can respond.',
         'You can withdraw your consent at any time by writing to our privacy contact. We will then stop processing the data within a reasonable time, and ask those processing it for us to do the same, unless the law requires or allows us to continue.',
@@ -391,7 +399,7 @@ export const DPDP = {
       ],
     },
     {
-      id: 'rights', title: 'Your Rights Under the DPDP Act', icon: 'gavel',
+      id: 'rights', title: 'Your Rights Under the DPDP Act', icon: 'icon:GavelRounded',
       blocks: [
         { items: [
           ['Access', 'Ask for a summary of the personal data we process about you, what we do with it, and who we have shared it with.'],
@@ -403,7 +411,7 @@ export const DPDP = {
       ],
     },
     {
-      id: 'requests', title: 'How to Make a Request', icon: 'settings',
+      id: 'requests', title: 'How to Make a Request', icon: 'icon:TuneRounded',
       blocks: [
         'Email our privacy contact from the address you used on the form, so that we can find your record. We may ask for more information to confirm your identity. Choose a request to start an email:',
         { cta: 'Start an email', links: [
@@ -417,34 +425,34 @@ export const DPDP = {
       ],
     },
     {
-      id: 'grievance', title: 'Grievances and the Data Protection Board', icon: 'balance',
+      id: 'grievance', title: 'Grievances and the Data Protection Board', icon: 'icon:BalanceRounded',
       blocks: [
         'If you are unhappy with how we handled your personal data or a request, write to our privacy contact with the word "grievance" in the subject. We will respond within a reasonable period, and within the limit set by the DPDP Rules, which is at most 90 days.',
         'If you are not satisfied after using this process, you may complain to the Data Protection Board of India. The DPDP Act asks you to use our grievance process first.',
       ],
     },
     {
-      id: 'sharing', title: 'Who Processes Your Data', icon: 'share',
+      id: 'sharing', title: 'Who Processes Your Data', icon: 'icon:ShareOutlined',
       blocks: [
         'Our authorised team members see the data they need for the purposes above. We also use service providers that process data for us, such as website hosting, database and email services.',
         'Some service providers may process data outside India. The DPDP Act allows this except for countries or territories that the Central Government restricts.',
       ],
     },
     {
-      id: 'retention', title: 'Retention, Security and Breaches', icon: 'shield',
+      id: 'retention', title: 'Retention, Security and Breaches', icon: 'icon:ShieldOutlined',
       blocks: [
         'We keep personal data for as long as it is needed for the purpose it was collected for, or as long as the law requires. The DPDP Rules require certain data and processing logs to be kept for at least one year.',
         'We use technical and organisational safeguards to protect personal data. If a personal data breach affects you, we will tell you and the Data Protection Board of India as the DPDP Act and Rules require. We will explain what happened, the likely consequences and what you can do to protect yourself.',
       ],
     },
     {
-      id: 'children', title: 'Children’s Data', icon: 'warning',
+      id: 'children', title: 'Children’s Data', icon: 'icon:WarningAmberRounded',
       blocks: [
         'This website is meant for people aged 18 or over, and we do not knowingly collect personal data from children. If you believe a child has sent us personal data, write to our privacy contact and we will look into it and erase the data where required.',
       ],
     },
     {
-      id: 'duties', title: 'Your Duties', icon: 'doc',
+      id: 'duties', title: 'Your Duties', icon: 'icon:DescriptionOutlined',
       blocks: [
         'The DPDP Act also places duties on Data Principals. When you use your rights:',
         { list: [
@@ -455,7 +463,7 @@ export const DPDP = {
       ],
     },
     {
-      id: 'language', title: 'Language', icon: 'translate',
+      id: 'language', title: 'Language', icon: 'icon:TranslateRounded',
       blocks: [
         'This notice is in English. The DPDP Act also provides for notices in the languages listed in the Eighth Schedule to the Constitution of India. If you need this notice in one of those languages, write to our privacy contact.',
       ],
@@ -463,4 +471,3 @@ export const DPDP = {
   ],
 };
 
-export const LEGAL_DOCS = [PRIVACY, TERMS, COOKIES, DPDP].map(({ key, path, title, tab }) => ({ key, path, title: tab || title }));

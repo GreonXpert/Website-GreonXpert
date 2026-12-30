@@ -9,26 +9,27 @@ import { Box, Container, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'framer-motion';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 
+
 export const T = {
-  ink: '#0F2A24',
-  body: '#3E5550',
-  muted: '#6B7F7A',
-  line: 'rgba(26,201,159,0.16)',
-  lineSolid: '#E1EEEA',
-  surface: '#F3FBF8',
-  white: '#FFFFFF',
-  dark: '#062E28',
-  dark2: '#0B4A40',
-  darkLine: 'rgba(255,255,255,0.12)',
-  accent: '#1AC99F',
-  accentDark: '#0E9A78',
-  teal: '#2E8B8B',
-  gradient: 'linear-gradient(135deg, #1AC99F 0%, #2E8B8B 100%)',
-  head: '"Poppins", "Inter", sans-serif',
-  text: '"Inter", "Poppins", sans-serif',
-  glass: 'rgba(255,255,255,0.72)',
-  shadow: '0 24px 60px -32px rgba(14,90,74,0.45)',
-  shadowHover: '0 32px 70px -30px rgba(14,90,74,0.55)',
+  ink: 'var(--gx-ink)',
+  body: 'var(--gx-body)',
+  muted: 'var(--gx-muted)',
+  line: 'rgb(var(--gx-accent-rgb) / 0.16)',
+  lineSolid: 'var(--gx-line)',
+  surface: 'var(--gx-surface)',
+  white: 'var(--gx-onDark)',
+  dark: 'var(--gx-dark)',
+  dark2: 'var(--gx-dark2)',
+  darkLine: 'rgb(var(--gx-onDark-rgb) / 0.12)',
+  accent: 'var(--gx-accent)',
+  accentDark: 'var(--gx-accentDark)',
+  teal: 'var(--gx-teal)',
+  gradient: 'var(--gx-gradient, linear-gradient(135deg, var(--gx-accent) 0%, var(--gx-teal) 100%))',
+  head: 'var(--gx-font-head)',
+  text: 'var(--gx-font-text)',
+  glass: 'rgb(var(--gx-card-rgb) / 0.72)',
+  shadow: '0 24px 60px -32px rgb(var(--gx-shade-rgb) / 0.45)',
+  shadowHover: '0 32px 70px -30px rgb(var(--gx-shade-rgb) / 0.55)',
 };
 
 /* 3D scenes — client-only, loaded on demand */
@@ -56,10 +57,10 @@ export const WordSphereScene = lazyI('WordSphereScene');
 export const ProductSculptureScene = lazyI('ProductSculptureScene');
 
 const BG = {
-  white: T.white,
-  surface: `linear-gradient(180deg, ${T.surface} 0%, #FFFFFF 100%)`,
-  mint: 'linear-gradient(135deg, rgba(26,201,159,0.07) 0%, rgba(46,139,139,0.10) 100%), #FFFFFF',
-  dark: `radial-gradient(900px 420px at 85% 0%, rgba(26,201,159,0.22), transparent 60%), linear-gradient(160deg, ${T.dark} 0%, ${T.dark2} 100%)`,
+  white: 'var(--gx-page)',
+  surface: `linear-gradient(180deg, ${T.surface} 0%, var(--gx-card) 100%)`,
+  mint: 'linear-gradient(135deg, rgb(var(--gx-accent-rgb) / 0.07) 0%, rgb(var(--gx-teal-rgb) / 0.10) 100%), var(--gx-card)',
+  dark: `radial-gradient(900px 420px at 85% 0%, rgb(var(--gx-accent-rgb) / 0.22), transparent 60%), linear-gradient(160deg, ${T.dark} 0%, ${T.dark2} 100%)`,
 };
 
 /** Fade/slide content in as it scrolls into view. */
@@ -87,8 +88,8 @@ export function Orbs({ dark }) {
   );
   return (
     <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-      {o('-8%', '-6%', { xs: 220, md: 380 }, dark ? 'rgba(26,201,159,0.18)' : 'rgba(26,201,159,0.16)')}
-      {o('55%', '78%', { xs: 200, md: 340 }, dark ? 'rgba(78,205,196,0.14)' : 'rgba(46,139,139,0.12)')}
+      {o('-8%', '-6%', { xs: 220, md: 380 }, dark ? 'rgb(var(--gx-accent-rgb) / 0.18)' : 'rgb(var(--gx-accent-rgb) / 0.16)')}
+      {o('55%', '78%', { xs: 200, md: 340 }, dark ? 'rgb(var(--gx-glow-rgb) / 0.14)' : 'rgb(var(--gx-teal-rgb) / 0.12)')}
     </Box>
   );
 }
@@ -102,7 +103,7 @@ export function Section({ id, tone = 'white', children, py, sx, maxWidth = 'lg',
       id={id}
       aria-labelledby={id ? `${id}-title` : undefined}
       sx={{
-        background: BG[tone] || T.white,
+        background: BG[tone] || BG.white,
         color: dark ? T.white : T.ink,
         py: py || { xs: 8, sm: 10, md: 13 },
         position: 'relative',
@@ -127,11 +128,11 @@ export function Eyebrow({ children, dark, sx }) {
       sx={{
         display: 'inline-flex', alignItems: 'center', gap: 1, m: 0, mb: 2,
         px: 1.5, py: 0.6, borderRadius: '999px',
-        bgcolor: dark ? 'rgba(26,201,159,0.14)' : 'rgba(26,201,159,0.10)',
-        border: `1px solid ${dark ? 'rgba(26,201,159,0.35)' : 'rgba(26,201,159,0.25)'}`,
+        bgcolor: dark ? 'rgb(var(--gx-accent-rgb) / 0.14)' : 'rgb(var(--gx-accent-rgb) / 0.10)',
+        border: `1px solid ${dark ? 'rgb(var(--gx-accent-rgb) / 0.35)' : 'rgb(var(--gx-accent-rgb) / 0.25)'}`,
         fontFamily: T.text, fontSize: { xs: 11, md: 12 }, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase',
-        color: dark ? '#7BE7C9' : T.accentDark,
-        '&::before': { content: '""', width: 6, height: 6, borderRadius: '50%', bgcolor: T.accent, boxShadow: `0 0 0 4px rgba(26,201,159,0.18)` },
+        color: dark ? 'var(--gx-mintText)' : T.accentDark,
+        '&::before': { content: '""', width: 6, height: 6, borderRadius: '50%', bgcolor: T.accent, boxShadow: `0 0 0 4px rgb(var(--gx-accent-rgb) / 0.18)` },
         ...sx,
       }}
     >
@@ -162,7 +163,7 @@ export function GradientHeadline({ text = '', as = 'h2', id, dark, sx }) {
       {second && (
         <>
           {' '}
-          <Box component="span" sx={{ background: dark ? 'linear-gradient(135deg,#3EE0B5,#9AF0DA)' : T.gradient, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
+          <Box component="span" sx={{ background: dark ? 'linear-gradient(135deg,var(--gx-mint),var(--gx-mintSoft))' : T.gradient, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
             {second}
           </Box>
         </>
@@ -178,7 +179,7 @@ export function SectionHeader({ id, eyebrow, headline, teaser, dark, align = 'le
       <Eyebrow dark={dark}>{eyebrow}</Eyebrow>
       {headline && <GradientHeadline id={id ? `${id}-title` : undefined} as={as} text={headline} dark={dark} sx={{ mb: teaser ? 2.25 : 0 }} />}
       {teaser && (
-        <Typography sx={{ fontFamily: T.text, fontSize: { xs: 16, md: 18.5 }, lineHeight: 1.65, color: dark ? 'rgba(255,255,255,0.78)' : T.body, mx: align === 'center' ? 'auto' : 0, maxWidth: 680 }}>
+        <Typography sx={{ fontFamily: T.text, fontSize: { xs: 16, md: 18.5 }, lineHeight: 1.65, color: dark ? 'rgb(var(--gx-onDark-rgb) / 0.78)' : T.body, mx: align === 'center' ? 'auto' : 0, maxWidth: 680 }}>
           {teaser}
         </Typography>
       )}
@@ -202,7 +203,7 @@ export function ArrowLink({ href, children, dark, sx }) {
       sx={{
         display: 'inline-flex', alignItems: 'center', gap: 0.75,
         fontFamily: T.text, fontWeight: 600, fontSize: 15.5,
-        color: dark ? '#7BE7C9' : T.accentDark, textDecoration: 'none',
+        color: dark ? 'var(--gx-mintText)' : T.accentDark, textDecoration: 'none',
         '& svg': { fontSize: 18, transition: 'transform .25s ease' },
         '&:hover svg, &:focus-visible svg': { transform: 'translateX(4px)' },
         '&:hover': { textDecoration: 'underline', textUnderlineOffset: 5 },
@@ -228,13 +229,13 @@ export function CtaButton({ href, children, variant = 'primary', dark, sx }) {
         fontFamily: T.text, fontWeight: 600, fontSize: 15.5, textDecoration: 'none',
         transition: 'transform .25s ease, box-shadow .25s ease, background-color .25s ease, color .25s ease, border-color .25s ease',
         ...(primary
-          ? { background: T.gradient, color: T.white, boxShadow: '0 14px 30px -12px rgba(26,201,159,0.65)', '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 18px 36px -12px rgba(26,201,159,0.8)' } }
+          ? { background: T.gradient, color: T.white, boxShadow: '0 14px 30px -12px rgb(var(--gx-accent-rgb) / 0.65)', '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 18px 36px -12px rgb(var(--gx-accent-rgb) / 0.8)' } }
           : {
-              border: `1.5px solid ${dark ? 'rgba(255,255,255,0.45)' : T.accent}`,
+              border: `1.5px solid ${dark ? 'rgb(var(--gx-onDark-rgb) / 0.45)' : T.accent}`,
               color: dark ? T.white : T.accentDark,
-              bgcolor: dark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.6)',
+              bgcolor: dark ? 'rgb(var(--gx-onDark-rgb) / 0.04)' : 'rgb(var(--gx-card-rgb) / 0.6)',
               backdropFilter: 'blur(8px)',
-              '&:hover': { transform: 'translateY(-2px)', bgcolor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(26,201,159,0.08)' },
+              '&:hover': { transform: 'translateY(-2px)', bgcolor: dark ? 'rgb(var(--gx-onDark-rgb) / 0.1)' : 'rgb(var(--gx-accent-rgb) / 0.08)' },
             }),
         '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 3 },
         ...sx,
@@ -248,9 +249,9 @@ export function CtaButton({ href, children, variant = 'primary', dark, sx }) {
 export function Pill({ children, tone = 'default', dark, sx }) {
   if (!children) return null;
   const tones = {
-    default: { bg: dark ? 'rgba(255,255,255,0.08)' : 'rgba(26,201,159,0.06)', fg: dark ? 'rgba(255,255,255,0.85)' : T.body, bd: dark ? T.darkLine : T.line },
-    accent: { bg: 'rgba(26,201,159,0.14)', fg: T.accentDark, bd: 'rgba(26,201,159,0.4)' },
-    muted: { bg: 'rgba(255,255,255,0.7)', fg: T.muted, bd: T.lineSolid },
+    default: { bg: dark ? 'rgb(var(--gx-onDark-rgb) / 0.08)' : 'rgb(var(--gx-accent-rgb) / 0.06)', fg: dark ? 'rgb(var(--gx-onDark-rgb) / 0.85)' : T.body, bd: dark ? T.darkLine : T.line },
+    accent: { bg: 'rgb(var(--gx-accent-rgb) / 0.14)', fg: T.accentDark, bd: 'rgb(var(--gx-accent-rgb) / 0.4)' },
+    muted: { bg: 'rgb(var(--gx-card-rgb) / 0.7)', fg: T.muted, bd: T.lineSolid },
   };
   const c = tones[tone] || tones.default;
   return (
@@ -263,7 +264,7 @@ export function Pill({ children, tone = 'default', dark, sx }) {
 export function Note({ children, dark, sx }) {
   if (!children) return null;
   return (
-    <Typography sx={{ fontFamily: T.text, fontSize: 13, lineHeight: 1.65, color: dark ? 'rgba(255,255,255,0.6)' : T.muted, ...sx }}>
+    <Typography sx={{ fontFamily: T.text, fontSize: 13, lineHeight: 1.65, color: dark ? 'rgb(var(--gx-onDark-rgb) / 0.6)' : T.muted, ...sx }}>
       {children}
     </Typography>
   );
@@ -282,5 +283,5 @@ export const cardSx = {
   p: { xs: 3, md: 3.5 },
   boxShadow: T.shadow,
   transition: 'transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, border-color .35s ease',
-  '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px)', boxShadow: T.shadowHover, borderColor: 'rgba(26,201,159,0.4)' } },
+  '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px)', boxShadow: T.shadowHover, borderColor: 'rgb(var(--gx-accent-rgb) / 0.4)' } },
 };

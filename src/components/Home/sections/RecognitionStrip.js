@@ -10,27 +10,22 @@ import NextLink from 'next/link';
 import { useReducedMotion } from 'framer-motion';
 import { T, Section, SectionHeader, Reveal, ArrowLink } from '../common';
 import { imageUrl } from '../../../utils/imageUrl';
-import startupIndiaLogo from '../../../assests/Recoginsed/StartupIndia.jpg';
-import ksumLogo from '../../../assests/Recoginsed/Kerala_StartUp_Mission.png';
-import ecoDefendersLogo from '../../../assests/Leaders/EcoDefenders360.png';
-import klimateShieldLogo from '../../../assests/Leaders/KlimateShield.png';
+import { getContent, useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/home';
 
 const flow = keyframes`to{stroke-dashoffset:-24}`;
 const travel = keyframes`0%{left:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:100%;opacity:0}`;
 
-// bundled logos, used when a record has no upload yet
-const src = (m) => (typeof m === 'string' ? m : m?.src);
-const LOCAL_LOGOS = [
-  [/startup\s*india|dpiit/i, startupIndiaLogo],
-  [/kerala\s*start\s*up\s*mission|ksum/i, ksumLogo],
-  [/eco[\s-]*defenders/i, ecoDefendersLogo],
-  [/klimate\s*sh(ie|ei)ld/i, klimateShieldLogo],
-];
-const localLogo = (name = '') => src((LOCAL_LOGOS.find(([re]) => re.test(name)) || [])[1]);
+// ready-made logos, used when a record has no upload yet
+const flat = (s = '') => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const localLogo = (name) => {
+  const row = getContent(pageCopy, 'ui.knownLogos').find((l) => l.names.split(',').some((n) => flat(n) && flat(name).includes(flat(n))));
+  return row ? row.logo : '';
+};
 const logoFor = (item, showLogos) => (showLogos && item.permission !== false ? (item.imageUrl ? imageUrl(item.imageUrl) : localLogo(item.name)) : '');
 
-const FALLBACK_RECOGNITIONS = [{ name: 'DPIIT — Startup India', permission: true }, { name: 'Kerala Startup Mission', permission: true }];
-const FALLBACK_PARTNERS = [{ name: 'Eco Defenders', permission: true }, { name: 'Klimate Shield', permission: true }, { name: 'Symmetrical Power Systems', permission: true }];
+
+
 const nameOf = (s) => (Array.isArray(s.title) && s.title.filter(Boolean).join(' ')) || s.tag || s.key;
 
 /* ── product logo tile with hover lift + tooltip ──────────────────────── */
@@ -42,9 +37,9 @@ function ProductTile({ item }) {
       sx={{
         position: 'relative', display: 'grid', placeItems: 'center', textDecoration: 'none',
         width: { xs: 132, sm: 168, md: 184 }, height: { xs: 70, sm: 82, md: 88 }, borderRadius: '20px',
-        bgcolor: '#fff', border: `1px solid ${T.line}`, boxShadow: '0 16px 36px -26px rgba(6,46,40,.55)',
+        bgcolor: 'var(--gx-card)', border: `1px solid ${T.line}`, boxShadow: '0 16px 36px -26px rgb(var(--gx-dark-rgb) / .55)',
         transition: 'transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s, border-color .4s',
-        '&:hover, &:focus-visible': { transform: 'translateY(-4px)', borderColor: 'rgba(26,201,159,.5)', boxShadow: '0 26px 44px -26px rgba(14,154,120,.7)', '& .tip': { opacity: 1, transform: 'translate(-50%, 0)' } },
+        '&:hover, &:focus-visible': { transform: 'translateY(-4px)', borderColor: 'rgb(var(--gx-accent-rgb) / .5)', boxShadow: '0 26px 44px -26px rgb(var(--gx-accentDark-rgb) / .7)', '& .tip': { opacity: 1, transform: 'translate(-50%, 0)' } },
         '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 3 },
       }}>
       {img ? (
@@ -53,9 +48,9 @@ function ProductTile({ item }) {
         <Typography sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 15, md: 17 }, color: T.ink, textAlign: 'center', px: 1 }}>{item.name}</Typography>
       )}
       {desc && (
-        <Box className="tip" role="tooltip" sx={{ position: 'absolute', top: 'calc(100% + 12px)', left: '50%', transform: 'translate(-50%, 6px)', opacity: 0, transition: 'all .25s ease', pointerEvents: 'none', zIndex: 5, width: 230, p: 1.5, borderRadius: '14px', bgcolor: T.dark, color: 'rgba(255,255,255,.85)', fontFamily: T.text, fontSize: 12.5, lineHeight: 1.5, textAlign: 'left', boxShadow: '0 18px 36px -14px rgba(6,46,40,.7)',
+        <Box className="tip" role="tooltip" sx={{ position: 'absolute', top: 'calc(100% + 12px)', left: '50%', transform: 'translate(-50%, 6px)', opacity: 0, transition: 'all .25s ease', pointerEvents: 'none', zIndex: 5, width: 230, p: 1.5, borderRadius: '14px', bgcolor: T.dark, color: 'rgb(var(--gx-onDark-rgb) / .85)', fontFamily: T.text, fontSize: 12.5, lineHeight: 1.5, textAlign: 'left', boxShadow: '0 18px 36px -14px rgb(var(--gx-dark-rgb) / .7)',
           '&::before': { content: '""', position: 'absolute', top: -5, left: '50%', width: 10, height: 10, bgcolor: T.dark, transform: 'translateX(-50%) rotate(45deg)' } }}>
-          <Box component="b" sx={{ display: 'block', color: '#fff', fontFamily: T.head, mb: 0.25 }}>{item.name}</Box>{desc}
+          <Box component="b" sx={{ display: 'block', color: 'var(--gx-onDark)', fontFamily: T.head, mb: 0.25 }}>{item.name}</Box>{desc}
         </Box>
       )}
     </Box>
@@ -70,7 +65,7 @@ function Connector() {
       <Box component="svg" viewBox="0 0 100 12" preserveAspectRatio="none" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
         <Box component="line" x1="0" x2="100" y1="6" y2="6" stroke={T.accent} strokeOpacity=".55" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" sx={{ animation: reduce ? 'none' : `${flow} 1.2s linear infinite` }} />
       </Box>
-      {!reduce && <Box sx={{ position: 'absolute', top: '50%', width: 7, height: 7, mt: '-3.5px', ml: '-3.5px', borderRadius: '50%', background: T.gradient, boxShadow: '0 0 0 3px rgba(26,201,159,.18)', animation: `${travel} 2.4s ease-in-out infinite` }} />}
+      {!reduce && <Box sx={{ position: 'absolute', top: '50%', width: 7, height: 7, mt: '-3.5px', ml: '-3.5px', borderRadius: '50%', background: T.gradient, boxShadow: '0 0 0 3px rgb(var(--gx-accent-rgb) / .18)', animation: `${travel} 2.4s ease-in-out infinite` }} />}
     </Box>
   );
 }
@@ -82,8 +77,8 @@ function LogoTile({ item, showLogos, delay }) {
     <Reveal delay={delay} as="li" sx={{ listStyle: 'none', minWidth: 0 }}>
       <Box title={item.name} sx={{
         height: { xs: 96, md: 124 }, px: 2, borderRadius: '18px', display: 'grid', placeItems: 'center', textAlign: 'center',
-        bgcolor: '#fff', border: `1px solid ${T.lineSolid}`, transition: 'transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s, border-color .4s',
-        '@media (hover: hover)': { '&:hover': { transform: 'translateY(-4px)', borderColor: 'rgba(26,201,159,.45)', boxShadow: '0 22px 40px -28px rgba(14,154,120,.7)' } },
+        bgcolor: 'var(--gx-card)', border: `1px solid ${T.lineSolid}`, transition: 'transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s, border-color .4s',
+        '@media (hover: hover)': { '&:hover': { transform: 'translateY(-4px)', borderColor: 'rgb(var(--gx-accent-rgb) / .45)', boxShadow: '0 22px 40px -28px rgb(var(--gx-accentDark-rgb) / .7)' } },
       }}>
         {img ? (
           <Box component="img" src={img} alt={item.name} loading="lazy" sx={{ maxWidth: '92%', height: { xs: 70, md: 100 }, width: 'auto', objectFit: 'contain' }} />
@@ -100,7 +95,7 @@ function Group({ title, items, showLogos }) {
   return (
     <Box sx={{ flex: items.length, minWidth: 0 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 2 }}>
-        <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: T.gradient, boxShadow: '0 0 0 4px rgba(26,201,159,.15)' }} />
+        <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: T.gradient, boxShadow: '0 0 0 4px rgb(var(--gx-accent-rgb) / .15)' }} />
         <Typography component="h3" sx={{ fontFamily: T.text, fontSize: 12, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: T.accentDark }}>{title}</Typography>
         <Box sx={{ flex: 1, height: '1px', bgcolor: T.lineSolid }} />
       </Box>
@@ -112,6 +107,8 @@ function Group({ title, items, showLogos }) {
 }
 
 export default function RecognitionStrip({ recognition, recognitions, partnerships, productIcons = [], solutions = [] }) {
+  const FALLBACK_RECOGNITIONS = useContent(pageCopy, 'ui.fallbackRecognitions');
+  const FALLBACK_PARTNERS = useContent(pageCopy, 'ui.fallbackPartners');
   // only records cleared for public use (brief: permission flag)
   const recs = (recognitions.length ? recognitions : FALLBACK_RECOGNITIONS).filter((r) => r.permission !== false);
   const partners = (partnerships.length ? partnerships : FALLBACK_PARTNERS).filter((p) => p.permission !== false);
@@ -138,7 +135,7 @@ export default function RecognitionStrip({ recognition, recognitions, partnershi
 
   return (
     <Section id="recognition" tone="surface" orbs py={{ xs: 8, md: 11 }}>
-      <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.55, backgroundImage: 'radial-gradient(rgba(26,201,159,.16) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(60% 50% at 50% 30%, #000, transparent)', WebkitMaskImage: 'radial-gradient(60% 50% at 50% 30%, #000, transparent)' }} />
+      <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.55, backgroundImage: 'radial-gradient(rgb(var(--gx-accent-rgb) / .16) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(60% 50% at 50% 30%, #000, transparent)', WebkitMaskImage: 'radial-gradient(60% 50% at 50% 30%, #000, transparent)' }} />
       <Box sx={{ position: 'relative' }}>
         {recognition.headline && <SectionHeader id="recognition" headline={recognition.headline} teaser={recognition.teaser} align="center" sx={{ mb: { xs: 4, md: 5 } }} />}
 
@@ -161,12 +158,12 @@ export default function RecognitionStrip({ recognition, recognitions, partnershi
           <Reveal delay={0.1}>
             <Box sx={{
               mt: { xs: 6, md: 8 }, p: { xs: 2, sm: 3, md: 3.5 }, borderRadius: { xs: '24px', md: '30px' },
-              bgcolor: 'rgba(255,255,255,.6)', backdropFilter: 'blur(14px)', border: `1px solid ${T.line}`, boxShadow: '0 30px 60px -44px rgba(6,46,40,.5)',
+              bgcolor: 'rgb(var(--gx-card-rgb) / .6)', backdropFilter: 'blur(14px)', border: `1px solid ${T.line}`, boxShadow: '0 30px 60px -44px rgb(var(--gx-dark-rgb) / .5)',
               display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 3.5, md: 4 },
             }}>
               <Group title={recognition.partnersLabel} items={partners} showLogos={recognition.showLogos} />
               {partners.length > 0 && recs.length > 0 && (
-                <Box aria-hidden sx={{ flexShrink: 0, alignSelf: 'stretch', width: { xs: '100%', md: '1px' }, height: { xs: '1px', md: 'auto' }, background: { xs: `linear-gradient(90deg, transparent, ${T.lineSolid}, transparent)`, md: `linear-gradient(180deg, transparent, rgba(26,201,159,.35), transparent)` } }} />
+                <Box aria-hidden sx={{ flexShrink: 0, alignSelf: 'stretch', width: { xs: '100%', md: '1px' }, height: { xs: '1px', md: 'auto' }, background: { xs: `linear-gradient(90deg, transparent, ${T.lineSolid}, transparent)`, md: `linear-gradient(180deg, transparent, rgb(var(--gx-accent-rgb) / .35), transparent)` } }} />
               )}
               <Group title={recognition.label} items={recs} showLogos={recognition.showLogos} />
             </Box>

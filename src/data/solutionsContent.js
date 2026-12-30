@@ -22,7 +22,12 @@ export const PILL = {
 };
 
 // Lifecycle phases for the services explorer (grouping is editorial — review).
-export const PHASES = ['Measure', 'Manage', 'Decarbonise', 'Disclose'];
+export const PHASES = [
+  { name: 'Measure', icon: 'icon:StraightenRounded' },
+  { name: 'Manage', icon: 'icon:TuneRounded' },
+  { name: 'Decarbonise', icon: 'icon:EnergySavingsLeafOutlined' },
+  { name: 'Disclose', icon: 'icon:DescriptionOutlined' },
+];
 
 export const ENGAGEMENT_STEPS = ['Discovery', 'Boundary and data mapping', 'Configuration', 'First reporting cycle', 'Continuous improvement'];
 
@@ -31,6 +36,7 @@ export const hub = {
     metaTitle: 'Carbon, ESG & Climate Project Solutions | GreOn Xpert',
     metaDescription:
       'Find the right mix of software and specialist support for carbon accounting, ESG and BRSR disclosure, net-zero planning, climate projects and connected data.',
+    image: 'img:',
   },
   hero: {
     eyebrow: 'Solutions',
@@ -67,10 +73,10 @@ export const hub = {
     headline: 'The standards behind the work.',
     // Relationship per group — review before publishing (brief §10).
     groups: [
-      { name: 'Carbon accounting', rel: ['Software', 'Advisory'], items: ['GHG Protocol', 'ISO 14064-1/2', 'ISO 14067', 'ISO 14083', 'ISO 14040/44', 'GLEC', 'PCAF'] },
-      { name: 'ESG & disclosure', rel: ['Software', 'Advisory'], items: ['BRSR / BRSR Core', 'GRI', 'IFRS S1/S2', 'ESRS', 'SASB', 'CDP', 'TNFD'] },
-      { name: 'Targets & crediting', rel: ['Methodology', 'Advisory'], items: ['SBTi', 'ISO 14068', 'Verra', 'Gold Standard', 'CDM tools', 'Article 6.4', 'ICVCM CCP', 'VCMI'] },
-      { name: 'Regulatory context', rel: ['Readiness'], items: ['CBAM', 'India CCTS', 'EU ETS', 'UK ETS', 'EU CSRD', 'UK SECR', 'PPN 06/21', 'NGER'] },
+      { name: 'Carbon accounting', icon: 'icon:CalculateOutlined', rel: ['Software', 'Advisory'], items: ['GHG Protocol', 'ISO 14064-1/2', 'ISO 14067', 'ISO 14083', 'ISO 14040/44', 'GLEC', 'PCAF'] },
+      { name: 'ESG & disclosure', icon: 'icon:AssessmentOutlined', rel: ['Software', 'Advisory'], items: ['BRSR / BRSR Core', 'GRI', 'IFRS S1/S2', 'ESRS', 'SASB', 'CDP', 'TNFD'] },
+      { name: 'Targets & crediting', icon: 'icon:FlagOutlined', rel: ['Methodology', 'Advisory'], items: ['SBTi', 'ISO 14068', 'Verra', 'Gold Standard', 'CDM tools', 'Article 6.4', 'ICVCM CCP', 'VCMI'] },
+      { name: 'Regulatory context', icon: 'icon:GavelRounded', rel: ['Readiness'], items: ['CBAM', 'India CCTS', 'EU ETS', 'UK ETS', 'EU CSRD', 'UK SECR', 'PPN 06/21', 'NGER'] },
     ],
     relDefs: {
       Software: 'Workflow alignment',
@@ -83,8 +89,21 @@ export const hub = {
   industries: {
     eyebrow: 'Industries',
     headline: 'Different sectors. One discipline: evidence.',
-    engagement: ['Healthcare', 'Media & broadcasting', 'Waste & bioconversion', 'Energy & power', 'Agriculture, forestry & land use', 'Security & professional services', 'Real estate & infrastructure', 'Education & institutions', 'Investment', 'Industrial operations'],
-    capability: ['Logistics & transport'],
+    engagement: [
+      { name: 'Healthcare', icon: 'icon:LocalHospitalOutlined' },
+      { name: 'Media & broadcasting', icon: 'icon:LiveTvOutlined' },
+      { name: 'Waste & bioconversion', icon: 'icon:RecyclingRounded' },
+      { name: 'Energy & power', icon: 'icon:BoltRounded' },
+      { name: 'Agriculture, forestry & land use', icon: 'icon:AgricultureOutlined' },
+      { name: 'Security & professional services', icon: 'icon:SecurityOutlined' },
+      { name: 'Real estate & infrastructure', icon: 'icon:ApartmentOutlined' },
+      { name: 'Education & institutions', icon: 'icon:SchoolOutlined' },
+      { name: 'Investment', icon: 'icon:ShowChartRounded' },
+      { name: 'Industrial operations', icon: 'icon:FactoryOutlined' },
+    ],
+    capability: [
+      { name: 'Logistics & transport', icon: 'icon:LocalShippingOutlined' },
+    ],
   },
   engagement: {
     eyebrow: 'How engagements start',
@@ -174,33 +193,48 @@ export const details = {
   },
 
   // services
-  'carbon-accounting': { n: '01', phase: 'Measure', name: 'Carbon Accounting & GHG Inventory', hook: 'Know what your emissions numbers mean — and where they come from.', problem: 'Fragmented records and inconsistent factors undermine confidence.', deliverables: ['Boundary and source inventory', 'Scope 1–3 inventory', 'Evidence and QA documentation'], product: 'zero-carbon' },
-  'esg-reporting': { n: '02', phase: 'Disclose', name: 'ESG & Sustainability Reporting', hook: 'Replace fragmented disclosures with governed evidence.', problem: 'Ownership and sign-offs spread across departments.', deliverables: ['Materiality and requirement mapping', 'ESG evidence register', 'Framework-oriented draft disclosures'], product: 'esglink' },
-  decarbonisation: { n: '03', phase: 'Decarbonise', name: 'Decarbonisation & Net-Zero Strategy', hook: 'Move from an emissions baseline to a costed delivery plan.', problem: 'Targets without owners or investment paths stall.', deliverables: ['Abatement options', 'Scenario pathways', 'Phased roadmap (target approval not implied)'], product: 'zero-carbon' },
-  'carbon-project-development': { n: '04', phase: 'Manage', name: 'Carbon Project Development', hook: 'Methodology-led development from feasibility to MRV readiness.', problem: 'Projects need defensible baselines and monitoring.', deliverables: ['Feasibility screening', 'Methodology and baseline assessment', 'PDD and monitoring-plan support'], product: 'carbon-project-os' },
-  'carbon-credits': { n: '05', phase: 'Manage', name: 'Carbon Credits & Carbon-Market Advisory', hook: 'Understand the pathway before making the carbon-credit claim.', problem: 'Credit quality depends on methodology and documentation.', deliverables: ['Programme options', 'Integrity review', 'Registry workflow support (approval is external)'], product: 'carbon-project-os' },
-  'green-energy': { n: '06', phase: 'Decarbonise', name: 'Green Energy & Renewable Transition', hook: 'Translate clean-power objectives into feasible procurement decisions.', problem: 'Sourcing routes differ by site, tariff and rules.', deliverables: ['Demand profile', 'PPA, open-access and REC options', 'Scope 2 implications'], product: 'zero-carbon' },
-  'energy-efficiency': { n: '07', phase: 'Decarbonise', name: 'Energy Efficiency & Sustainable Building', hook: 'Find the operational levers behind energy and building emissions.', problem: 'Losses are hidden until systems are examined together.', deliverables: ['Energy baseline', 'Prioritised measures', 'Certification-readiness support'], product: 'greon-connect' },
-  'product-carbon-lca': { n: '08', phase: 'Measure', name: 'Product Carbon, LCA & Supply-Chain', hook: 'Make product and value-chain emissions decision-useful.', problem: 'Supplier data gaps and boundary choices limit footprints.', deliverables: ['Product boundary', 'Life-cycle footprint', 'Hotspot analysis'], product: 'zero-carbon' },
-  'iot-monitoring': { n: '09', phase: 'Manage', name: 'IoT, Monitoring & Data Infrastructure', hook: 'Bring source-level operational data closer to carbon and ESG reporting.', problem: 'Manual transfers weaken timeliness and evidence.', deliverables: ['Site assessment', 'Connector architecture', 'Data-validation design'], product: 'greon-connect' },
+  'carbon-accounting': { icon: 'icon:CalculateOutlined', n: '01', phase: 'Measure', name: 'Carbon Accounting & GHG Inventory', hook: 'Know what your emissions numbers mean — and where they come from.', problem: 'Fragmented records and inconsistent factors undermine confidence.', deliverables: ['Boundary and source inventory', 'Scope 1–3 inventory', 'Evidence and QA documentation'], product: 'zero-carbon' },
+  'esg-reporting': { icon: 'icon:AssessmentOutlined', n: '02', phase: 'Disclose', name: 'ESG & Sustainability Reporting', hook: 'Replace fragmented disclosures with governed evidence.', problem: 'Ownership and sign-offs spread across departments.', deliverables: ['Materiality and requirement mapping', 'ESG evidence register', 'Framework-oriented draft disclosures'], product: 'esglink' },
+  decarbonisation: { icon: 'icon:TrendingDownRounded', n: '03', phase: 'Decarbonise', name: 'Decarbonisation & Net-Zero Strategy', hook: 'Move from an emissions baseline to a costed delivery plan.', problem: 'Targets without owners or investment paths stall.', deliverables: ['Abatement options', 'Scenario pathways', 'Phased roadmap (target approval not implied)'], product: 'zero-carbon' },
+  'carbon-project-development': { icon: 'icon:ForestOutlined', n: '04', phase: 'Manage', name: 'Carbon Project Development', hook: 'Methodology-led development from feasibility to MRV readiness.', problem: 'Projects need defensible baselines and monitoring.', deliverables: ['Feasibility screening', 'Methodology and baseline assessment', 'PDD and monitoring-plan support'], product: 'carbon-project-os' },
+  'carbon-credits': { icon: 'icon:VerifiedOutlined', n: '05', phase: 'Manage', name: 'Carbon Credits & Carbon-Market Advisory', hook: 'Understand the pathway before making the carbon-credit claim.', problem: 'Credit quality depends on methodology and documentation.', deliverables: ['Programme options', 'Integrity review', 'Registry workflow support (approval is external)'], product: 'carbon-project-os' },
+  'green-energy': { icon: 'icon:SolarPowerOutlined', n: '06', phase: 'Decarbonise', name: 'Green Energy & Renewable Transition', hook: 'Translate clean-power objectives into feasible procurement decisions.', problem: 'Sourcing routes differ by site, tariff and rules.', deliverables: ['Demand profile', 'PPA, open-access and REC options', 'Scope 2 implications'], product: 'zero-carbon' },
+  'energy-efficiency': { icon: 'icon:ApartmentOutlined', n: '07', phase: 'Decarbonise', name: 'Energy Efficiency & Sustainable Building', hook: 'Find the operational levers behind energy and building emissions.', problem: 'Losses are hidden until systems are examined together.', deliverables: ['Energy baseline', 'Prioritised measures', 'Certification-readiness support'], product: 'greon-connect' },
+  'product-carbon-lca': { icon: 'icon:Inventory2Outlined', n: '08', phase: 'Measure', name: 'Product Carbon, LCA & Supply-Chain', hook: 'Make product and value-chain emissions decision-useful.', problem: 'Supplier data gaps and boundary choices limit footprints.', deliverables: ['Product boundary', 'Life-cycle footprint', 'Hotspot analysis'], product: 'zero-carbon' },
+  'iot-monitoring': { icon: 'icon:SensorsOutlined', n: '09', phase: 'Manage', name: 'IoT, Monitoring & Data Infrastructure', hook: 'Bring source-level operational data closer to carbon and ESG reporting.', problem: 'Manual transfers weaken timeliness and evidence.', deliverables: ['Site assessment', 'Connector architecture', 'Data-validation design'], product: 'greon-connect' },
 };
 
-/** Merge an admin record with the brief content for its key. */
+// What the content seed put in the records. A record value counts as "changed in
+// the admin" (and then wins over the text above) when it differs from this.
+const SEEDED = {
+  'zero-carbon': { hook: 'The carbon operating system for enterprises.', short: 'Measure Scope 1–3, govern evidence, track reduction.', color: '#1AC99F', alignedWith: ['GHG Protocol', 'ISO 14064', 'CCTS', 'CBAM data readiness'], pills: [] },
+  esglink: { hook: 'One ESG data foundation. Multiple disclosure pathways.', short: 'Collect ESG data once, govern it, and map it to BRSR, GRI and ISSB disclosures.', color: '#2E8B8B', alignedWith: ['BRSR', 'GRI', 'IFRS S1/S2'], pills: [['BRSRLink', 'Active'], ['GRILink', 'Mapping-ready'], ['ISSBLink', 'Mapping-ready']] },
+  'carbon-project-os': { hook: 'Design. Quantify. Monitor. Verification-ready.', short: 'Design, quantify and monitor climate projects with verification-ready records.', color: '#4A7FD4', alignedWith: ['Verra', 'Gold Standard'], pills: [['Interface concept', 'illustrative']] },
+  'greon-connect': { hook: 'Connect operations. Govern data. Enable action.', short: 'Meters, ERP exports, utility and fleet data become validated activity records.', color: '#0F5C4D', alignedWith: [], pills: [] },
+};
+const changed = (value, seeded) => value && value.length > 0 && JSON.stringify(value) !== JSON.stringify(seeded);
+
+/** A solution record + the brief text for its key. Values edited in the admin win. */
 export function enrich(rec) {
   const d = details[rec.key] || {};
-  const name = d.name || (Array.isArray(rec.title) && rec.title.filter(Boolean).join(' ')) || rec.tag || rec.key;
+  const seed = SEEDED[rec.key] || {};
+  const name = (Array.isArray(rec.title) && rec.title.filter(Boolean).join(' ')) || d.name || rec.tag || rec.key;
   const isService = rec.kind === 'Service';
+  // records' short text often just repeats the name — skip it then
+  const own = [rec.short, rec.description].find((t) => t && t.trim() !== name) || '';
+  const pills = (rec.pills || []).map((p) => [p.label, p.status]);
   return {
     ...rec,
     ...d,
     name,
     kind: rec.kind || d.kind,
-    hook: d.hook || rec.hook || rec.short || '',
-    // records' short text often just repeats the name — skip it then
-    summary: d.summary || [rec.short, rec.description].find((t) => t && t.trim() !== name) || '',
-    accent: ACCENT[rec.key] || (isService ? '#1AC99F' : rec.primaryColor || '#1AC99F'),
+    hook: (changed(rec.hook, seed.hook) && rec.hook) || d.hook || rec.hook || rec.short || '',
+    summary: (d.summary && !changed(rec.short, seed.short) ? d.summary : own) || '',
+    accent: (changed(rec.primaryColor, seed.color || '#1AC99F') && rec.primaryColor) || ACCENT[rec.key] || '#1AC99F',
     lead: isService ? { label: 'Discuss a scope', href: '/contact-us' } : { label: 'Book a demo', href: '/contact-us' },
-    standards: d.standards || rec.alignedWith || [],
+    standards: (changed(rec.alignedWith, seed.alignedWith) && rec.alignedWith) || d.standards || [],
+    pills: changed(pills, seed.pills) ? rec.pills : d.pills || [],
+    icon: (d.icon || '').replace('icon:', ''),
     seo: d.seo || { title: `${name} | GreOn Xpert`, description: d.problem && d.deliverables ? `${d.problem} ${d.deliverables[0]} and ${d.deliverables[1].toLowerCase()}.` : rec.short || '' },
   };
 }

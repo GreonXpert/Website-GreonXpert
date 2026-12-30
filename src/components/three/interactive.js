@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import Scene from './Scene';
 import poppins700 from '@fontsource/poppins/files/poppins-latin-700-normal.woff?url';
 import inter500 from '@fontsource/inter/files/inter-latin-500-normal.woff?url';
+import { H, useContent, live, turned } from '../../site/runtime';
+import pageCopy from '../../content/scenes';
 
 const FONT_HEAD = typeof poppins700 === 'string' ? poppins700 : poppins700?.src;
 const FONT_TEXT = typeof inter500 === 'string' ? inter500 : inter500?.src;
@@ -24,7 +26,7 @@ const FACES = [
   { pos: [0, 1.01, 0], rot: [-Math.PI / 2, 0, 0], show: [Math.PI / 2, 0, 0] },  // top
   { pos: [0, -1.01, 0], rot: [Math.PI / 2, 0, 0], show: [-Math.PI / 2, 0, 0] }, // bottom
 ];
-const FACE_COLS = ['#1AC99F', '#22B8A0', '#2E8B8B', '#4FC3C7', '#7FA8F0', '#3EE0B5'];
+const FACE_COLS = live(() => [H.accent, H.sea, H.teal, H.aqua, H.sky, H.mint]);
 
 function Face({ i, item, on }) {
   const f = FACES[i];
@@ -33,13 +35,13 @@ function Face({ i, item, on }) {
     <group position={f.pos} rotation={f.rot}>
       <mesh>
         <planeGeometry args={[1.72, 1.72]} />
-        <meshStandardMaterial color="#FFFFFF" emissive={on ? '#FFFFFF' : '#EAF7F2'} emissiveIntensity={on ? 0.55 : 0.4} roughness={0.4} />
+        <meshStandardMaterial color="#FFFFFF" emissive={on ? '#FFFFFF' : turned('#EAF7F2')} emissiveIntensity={on ? 0.55 : 0.4} roughness={0.4} />
       </mesh>
       <mesh position={[0, 0.74, 0.002]}><planeGeometry args={[1.72, 0.06]} /><meshBasicMaterial color={c} /></mesh>
       <Text font={FONT_HEAD} position={[-0.7, 0.48, 0.01]} anchorX="left" anchorY="top" fontSize={0.36} color={c}>
         {String(i + 1).padStart(2, '0')}
       </Text>
-      <Text font={FONT_HEAD} position={[-0.7, -0.02, 0.01]} anchorX="left" anchorY="top" fontSize={0.15} maxWidth={1.42} lineHeight={1.2} color="#0F2A24">
+      <Text font={FONT_HEAD} position={[-0.7, -0.02, 0.01]} anchorX="left" anchorY="top" fontSize={0.15} maxWidth={1.42} lineHeight={1.2} color={H.ink}>
         {item?.title || ''}
       </Text>
     </group>
@@ -70,33 +72,34 @@ function Cube({ items, active }) {
   return (
     <group ref={ref}>
       <RoundedBox args={[2, 2, 2]} radius={0.12} smoothness={4}>
-        <meshPhysicalMaterial color="#DDF4EC" roughness={0.2} metalness={0.05} clearcoat={1} transmission={0.25} thickness={1} />
+        <meshPhysicalMaterial color={turned('#DDF4EC')} roughness={0.2} metalness={0.05} clearcoat={1} transmission={0.25} thickness={1} />
       </RoundedBox>
-      <lineSegments geometry={edges}><lineBasicMaterial color="#1AC99F" transparent opacity={0.55} /></lineSegments>
+      <lineSegments geometry={edges}><lineBasicMaterial color={H.accent} transparent opacity={0.55} /></lineSegments>
       {FACES.map((_, i) => <Face key={i} i={i} item={items[i]} on={i === active} />)}
     </group>
   );
 }
 
 export function ReasonCubeScene({ items = [], active = 0 }) {
+  const tx = useContent(pageCopy, 'reasonCubeScene');
   return (
-    <Scene camera={{ position: [0, 0.3, 5.6], fov: 42 }} label="Animation: a cube with one reason on each face turns to show the reason you choose">
+    <Scene camera={{ position: [0, 0.3, 5.6], fov: 42 }} label={tx.animationACubeWith}>
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 5, 6]} intensity={1.4} />
-      <pointLight position={[-3, -2, 3]} intensity={6} color="#1AC99F" />
+      <pointLight position={[-3, -2, 3]} intensity={6} color={H.accent} />
       <Cube items={items} active={Math.max(0, Math.min(active, 5))} />
       {/* glow plate under the cube */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.75, 0]}>
         <circleGeometry args={[1.6, 48]} />
-        <meshBasicMaterial color="#1AC99F" transparent opacity={0.12} />
+        <meshBasicMaterial color={H.accent} transparent opacity={0.12} />
       </mesh>
-      <Sparkles count={40} scale={[5, 4, 4]} size={2.2} speed={0.4} color="#1AC99F" opacity={0.55} />
+      <Sparkles count={40} scale={[5, 4, 4]} size={2.2} speed={0.4} color={H.accent} opacity={0.55} />
     </Scene>
   );
 }
 
 /* ── Word sphere ──────────────────────────────────────────────────────── */
-export const REL_COLORS = { Software: '#13A883', Advisory: '#2E8B8B', Methodology: '#4F7FD6', Readiness: '#C9861E', '': '#7C9590' };
+export const REL_COLORS = live(() => ({ Software: H.relSoftware, Advisory: H.teal, Methodology: H.relMethod, Readiness: H.relReady, '': turned('#7C9590') }));
 
 function Word({ w, pos, lit, hot, onHover }) {
   const ref = useRef();
@@ -116,7 +119,7 @@ function Word({ w, pos, lit, hot, onHover }) {
           maxWidth={1.25}
           textAlign="center"
           lineHeight={1.1}
-          color={hot ? '#E5484D' : c}
+          color={hot ? H.danger : c}
           fillOpacity={lit ? 1 : 0.18}
           anchorX="center"
           anchorY="middle"
@@ -167,8 +170,8 @@ function Sphere({ words, highlight, isLit, onHover }) {
       {/* invisible hit sphere so dragging works anywhere on the ball */}
       <mesh><sphereGeometry args={[R + 0.25, 24, 24]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
       <group ref={ref}>
-        <mesh><sphereGeometry args={[R * 0.55, 32, 32]} /><meshBasicMaterial color="#1AC99F" transparent opacity={0.06} /></mesh>
-        <mesh><icosahedronGeometry args={[R * 0.98, 2]} /><meshBasicMaterial color="#1AC99F" wireframe transparent opacity={0.07} /></mesh>
+        <mesh><sphereGeometry args={[R * 0.55, 32, 32]} /><meshBasicMaterial color={H.accent} transparent opacity={0.06} /></mesh>
+        <mesh><icosahedronGeometry args={[R * 0.98, 2]} /><meshBasicMaterial color={H.accent} wireframe transparent opacity={0.07} /></mesh>
         {words.map((w, i) => (
           <Word key={w.name + i} w={w} pos={pts[i]} lit={isLit(w)} hot={highlight === w.name} onHover={onHover} />
         ))}
@@ -186,12 +189,13 @@ function Fit({ size, children }) {
 }
 
 export function WordSphereScene({ words = [], highlight = '', rel = '', group = '', onHover = () => {} }) {
+  const tx = useContent(pageCopy, 'wordSphereScene');
   const isLit = (w) => (!rel || w.rel === rel) && (!group || w.group === group);
   return (
-    <Scene interactive camera={{ position: [0, 0, 6], fov: 45 }} label="Interactive: framework names floating on a sphere — drag to spin, hover a name to highlight it">
+    <Scene interactive camera={{ position: [0, 0, 6], fov: 45 }} label={tx.interactiveFrameworkNamesFloating}>
       <ambientLight intensity={1} />
       <Fit size={4.3}><Sphere words={words} highlight={highlight} isLit={isLit} onHover={onHover} /></Fit>
-      <Sparkles count={30} scale={[6, 5, 4]} size={2} speed={0.3} color="#1AC99F" opacity={0.4} />
+      <Sparkles count={30} scale={[6, 5, 4]} size={2} speed={0.3} color={H.accent} opacity={0.4} />
     </Scene>
   );
 }
@@ -254,6 +258,7 @@ function Pulse({ position, color, size = 0.12 }) {
 
 /* Zero Carbon — emission bars (Scope 1·2·3) stepping down to net zero */
 function ReductionBars({ color }) {
+  const tx = useContent(pageCopy, 'reductionBars');
   const N = 7;
   const W = 0.3;
   const GAP = 0.42;
@@ -300,10 +305,10 @@ function ReductionBars({ color }) {
       <mesh position={zero}><sphereGeometry args={[0.07, 20, 20]} /><meshBasicMaterial color={color} /></mesh>
       <Pulse position={zero} color={color} />
       <Billboard position={[zero[0], zero[1] + 0.3, 0]}>
-        <Text font={FONT_HEAD} fontSize={0.14} color="#0F2A24" anchorX="center">Net zero</Text>
+        <Text font={FONT_HEAD} fontSize={0.14} color={H.ink} anchorX="center">{tx.netZero}</Text>
       </Billboard>
       <Billboard position={[x0 - 0.05, hs[0] + 0.32, 0]}>
-        <Text font={FONT_TEXT} fontSize={0.11} color="#3D5A53" anchorX="left">Scope 1 · 2 · 3</Text>
+        <Text font={FONT_TEXT} fontSize={0.11} color={turned('#3D5A53')} anchorX="left">{tx.scope123}</Text>
       </Billboard>
     </group>
   );
@@ -311,6 +316,7 @@ function ReductionBars({ color }) {
 
 /* ESGLink — one data foundation, several disclosure pathways */
 function Pathways({ color, tags }) {
+  const tx = useContent(pageCopy, 'pathways');
   const labels = (tags && tags.length ? tags : ['BRSR', 'GRI', 'ISSB']).slice(0, 3);
   const key = labels.join('|');
   const ys = useMemo(() => (labels.length === 1 ? [0] : labels.length === 2 ? [0.42, -0.42] : [0.7, 0, -0.7]), [key]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -343,7 +349,7 @@ function Pathways({ color, tags }) {
           </group>
         ))}
         <Billboard position={[0, -0.55, 0.45]}>
-          <Text font={FONT_TEXT} fontSize={0.11} color="#3D5A53" anchorX="center">One ESG dataset</Text>
+          <Text font={FONT_TEXT} fontSize={0.11} color={turned('#3D5A53')} anchorX="center">{tx.oneEsgDataset}</Text>
         </Billboard>
       </group>
       {linePts.map((pts, i) => <Tube key={i} points={pts} color={color} radius={0.016} opacity={0.6} />)}
@@ -358,7 +364,7 @@ function Pathways({ color, tags }) {
               <meshStandardMaterial color="#ffffff" roughness={0.4} />
             </RoundedBox>
             <mesh position={[-0.38, 0, 0.045]}><circleGeometry args={[0.05, 20]} /><meshBasicMaterial color={color} /></mesh>
-            <Text font={FONT_HEAD} position={[0.06, 0, 0.045]} fontSize={0.155} maxWidth={0.8} color="#0F2A24" anchorX="center" anchorY="middle">{l}</Text>
+            <Text font={FONT_HEAD} position={[0.06, 0, 0.045]} fontSize={0.155} maxWidth={0.8} color={H.ink} anchorX="center" anchorY="middle">{l}</Text>
           </group>
         </Float>
       ))}
@@ -368,6 +374,7 @@ function Pathways({ color, tags }) {
 
 /* Carbon Project OS — contour-mapped site: scanned, monitored, verified */
 function ProjectSite({ color }) {
+  const tx = useContent(pageCopy, 'projectSite');
   const RINGS = 6;
   const scan = useRef();
   const pin = useRef();
@@ -397,7 +404,7 @@ function ProjectSite({ color }) {
   return (
     <group position={[0.3, -0.25, 0]} scale={1.05}>
       {rings.map((pts, k) => (
-        <Tube key={k} points={pts.slice(0, -1)} closed color={k === RINGS - 1 ? color : mix(color, '#9FB8B2', 0.5 - k * 0.08)} radius={k === 0 ? 0.014 : 0.011} opacity={Math.min(1, 0.55 + k * 0.09)} />
+        <Tube key={k} points={pts.slice(0, -1)} closed color={k === RINGS - 1 ? color : mix(color, turned('#9FB8B2'), 0.5 - k * 0.08)} radius={k === 0 ? 0.014 : 0.011} opacity={Math.min(1, 0.55 + k * 0.09)} />
       ))}
       {/* expanding survey scan on the ground */}
       <mesh ref={scan} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
@@ -416,7 +423,7 @@ function ProjectSite({ color }) {
         <mesh><sphereGeometry args={[0.1, 24, 24]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.3} /></mesh>
         <Billboard position={[0.2, 0.18, 0]}>
           <mesh position={[0.55, 0, -0.01]}><planeGeometry args={[1.3, 0.3]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.92} /></mesh>
-          <Text font={FONT_HEAD} position={[0.55, 0, 0]} fontSize={0.13} color="#0F2A24" anchorX="center" anchorY="middle">Verification-ready</Text>
+          <Text font={FONT_HEAD} position={[0.55, 0, 0]} fontSize={0.13} color={H.ink} anchorX="center" anchorY="middle">{tx.verificationReady}</Text>
         </Billboard>
       </group>
       <Pulse position={[peak[0], peak[1] + 0.01, 0]} color={color} size={0.14} />
@@ -424,11 +431,12 @@ function ProjectSite({ color }) {
   );
 }
 
-export function ProductSculptureScene({ variant = 'carbon', color = '#1AC99F', tags = [] }) {
+export function ProductSculptureScene({ variant = 'carbon', color = H.accent, tags = [] }) {
+  const tx = useContent(pageCopy, 'productSculptureScene');
   const label = {
-    carbon: 'Animation: Scope 1, 2 and 3 emission bars stepping down to net zero',
-    esg: 'Animation: one ESG dataset flowing into several disclosure pathways',
-    project: 'Animation: a contour-mapped project site being scanned, monitored and marked verification-ready',
+    carbon: tx.animationScope12,
+    esg: tx.animationOneEsgDataset,
+    project: tx.animationAContourMapped,
   }[variant];
   return (
     <Scene camera={{ position: [0, 0.3, 5.2], fov: 34 }} label={label}>

@@ -7,10 +7,11 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
-import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import { T, Section, SectionHeader, Pill } from '../../Home/common';
 import { imageUrl } from '../../../utils/imageUrl';
 import { TiltCard } from './interactive';
+import { fill, useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/company';
 
 const words = (s = '') => s.trim().split(/\s+/).filter(Boolean);
 const meaningful = (s = '') => words(s.replace(/[^\p{L}\p{N}\s]/gu, ' ')).length >= 3;
@@ -28,14 +29,15 @@ const grid = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
 const card = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } };
 
 function Photo({ src, name, round }) {
+  const tx = useContent(pageCopy, 'ui.photo');
   return (
     <Box sx={{
       position: 'relative', overflow: 'hidden', flexShrink: 0,
-      ...(round ? { width: 96, height: 96, borderRadius: '50%', boxShadow: '0 0 0 5px #fff, 0 0 0 7px rgba(26,201,159,.35)' } : { width: '100%', aspectRatio: '1 / 1', borderRadius: '20px' }),
-      background: 'radial-gradient(120% 90% at 50% 10%, #DDF7EF 0%, #BFEBDD 55%, #9FD9C8 100%)',
+      ...(round ? { width: 96, height: 96, borderRadius: '50%', boxShadow: '0 0 0 5px var(--gx-card), 0 0 0 7px rgb(var(--gx-accent-rgb) / .35)' } : { width: '100%', aspectRatio: '1 / 1', borderRadius: '20px' }),
+      background: 'radial-gradient(120% 90% at 50% 10%, var(--gx-photoA) 0%, var(--gx-photoB) 55%, var(--gx-photoC) 100%)',
     }}>
       {src ? (
-        <Box component="img" src={src} alt={`Photo of ${name}`} loading="lazy"
+        <Box component="img" src={src} alt={fill(tx.photoOfName, { name })} loading="lazy"
           sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', transition: 'transform .6s cubic-bezier(.22,1,.36,1)' }} />
       ) : (
         <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontFamily: T.head, fontWeight: 700, fontSize: round ? 30 : 56, color: T.accentDark }}>{initials(name)}</Box>
@@ -45,11 +47,12 @@ function Photo({ src, name, round }) {
 }
 
 function LinkedIn({ href, name }) {
+  const tx = useContent(pageCopy, 'ui.linkedIn');
   if (!href || !/^https?:\/\/([a-z]+\.)?linkedin\.com\//i.test(href)) return null;
   return (
-    <Box component="a" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} on LinkedIn`}
-      sx={{ display: 'inline-grid', placeItems: 'center', width: 38, height: 38, borderRadius: '12px', color: '#0A66C2', bgcolor: 'rgba(10,102,194,.08)', transition: 'all .25s', '&:hover': { bgcolor: '#0A66C2', color: '#fff' }, '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 2 } }}>
-      <LinkedInIcon sx={{ fontSize: 21 }} />
+    <Box component="a" href={href} target="_blank" rel="noopener noreferrer" aria-label={fill(tx.nameOnLinkedin, { name })}
+      sx={{ display: 'inline-grid', placeItems: 'center', width: 38, height: 38, borderRadius: '12px', color: '#0A66C2', bgcolor: 'rgba(10,102,194,.08)', transition: 'all .25s', '&:hover': { bgcolor: '#0A66C2', color: 'var(--gx-onDark)' }, '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 2 } }}>
+      <tx.linkedInIcon sx={{ fontSize: 21 }} />
     </Box>
   );
 }
@@ -67,10 +70,10 @@ export function TeamSection({ team, members = [] }) {
             <Box component={motion.li} variants={card} key={m._id || m.name}>
               <TiltCard max={6} radius="26px">
               <Box component="article" sx={{
-                height: '100%', display: 'flex', flexDirection: 'column', p: 1.5, borderRadius: '26px', bgcolor: '#fff',
-                border: `1px solid ${T.lineSolid}`, boxShadow: '0 20px 50px -36px rgba(6,46,40,.55)',
+                height: '100%', display: 'flex', flexDirection: 'column', p: 1.5, borderRadius: '26px', bgcolor: 'var(--gx-card)',
+                border: `1px solid ${T.lineSolid}`, boxShadow: '0 20px 50px -36px rgb(var(--gx-dark-rgb) / .55)',
                 transition: 'transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s, border-color .4s',
-                '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px)', boxShadow: T.shadowHover, borderColor: 'rgba(26,201,159,.4)' }, '&:hover img': { transform: 'scale(1.04)' } },
+                '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px)', boxShadow: T.shadowHover, borderColor: 'rgb(var(--gx-accent-rgb) / .4)' }, '&:hover img': { transform: 'scale(1.04)' } },
               }}>
                 <Photo src={imageUrl(m.imageUrl)} name={m.name} />
                 <Box sx={{ p: { xs: 1.5, md: 2 }, pt: 2.25, display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -105,7 +108,7 @@ export function AdvisorsSection({ advisors, members = [] }) {
             <TiltCard max={8} radius="26px">
             <Box component="article" sx={{
               height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', p: { xs: 3, md: 3.5 },
-              borderRadius: '26px', bgcolor: 'rgba(255,255,255,.85)', backdropFilter: 'blur(12px)', border: `1px solid ${T.line}`, boxShadow: T.shadow,
+              borderRadius: '26px', bgcolor: 'rgb(var(--gx-card-rgb) / .85)', backdropFilter: 'blur(12px)', border: `1px solid ${T.line}`, boxShadow: T.shadow,
               transition: 'transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s',
               '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px)', boxShadow: T.shadowHover } },
             }}>

@@ -16,10 +16,13 @@ import {
 } from 'recharts';
 import emissionService from '../../../services/emissionService'; // Corrected import
 import { API_BASE, SOCKET_URL } from '../../../utils/api';
+import { useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/home';
 
 const API_URL = `${API_BASE}`; // Use the imported API_BASE
 
 const EmissionsChart = () => {
+  const tx = useContent(pageCopy, 'ui.emissionsChart');
   const [emissionsData, setEmissionsData] = useState([]);
   const [toggles, setToggles] = useState({
     scope1: true,
@@ -78,10 +81,10 @@ const EmissionsChart = () => {
   };
 
   const chartColors = {
-    scope1: '#1AC99F',
-    scope2: '#2E8B8B',
-    scope3: '#3498db',
-    total: '#6c757d'
+    scope1: 'var(--gx-accent)',
+    scope2: 'var(--gx-teal)',
+    scope3: 'var(--gx-chartBlue)',
+    total: 'var(--gx-navText)'
   };
 
   const isMobile = windowSize.width < 768;
@@ -116,14 +119,14 @@ const EmissionsChart = () => {
         padding: isMobile ? '16px' : '12px',
         fontSize: fontSize.legend,
         maxWidth: '200px',
-        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        backgroundColor: 'rgb(var(--gx-card-rgb) / 0.95)',
         backdropFilter: 'blur(8px)',
         borderRadius: '8px',
         border: '1px solid rgba(0, 0, 0, 0.1)',
         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
       }}>
         <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>
-          Year: {label}
+          {tx.year}{' '}{label}
         </div>
         {payload.map((entry, index) => (
           <div key={index} style={{
@@ -134,7 +137,7 @@ const EmissionsChart = () => {
           }}>
             <span>{entry.name}:</span>
             <span style={{ fontWeight: 'bold', marginLeft: '8px' }}>
-              {entry.value.toLocaleString()} tCO₂e
+              {entry.value.toLocaleString()}{' '}{tx.tcoE}
             </span>
           </div>
         ))}
@@ -176,14 +179,14 @@ const EmissionsChart = () => {
     );
 
     const axisProps = {
-      tick: { fill: '#333', fontSize: fontSize.axis },
+      tick: { fill: 'var(--gx-chartInk)', fontSize: fontSize.axis },
       axisLine: { stroke: 'rgba(0, 0, 0, 0.1)' }
     };
 
     const legendProps = {
       wrapperStyle: { 
         fontSize: fontSize.legend, 
-        color: '#555' 
+        color: 'var(--gx-chartText)' 
       }
     };
 
@@ -205,7 +208,7 @@ const EmissionsChart = () => {
       padding: spacing.padding,
       height: '100%',
       width: containerWidth,
-      backgroundColor: 'rgba(255, 255, 255, 0.5)',
+      backgroundColor: 'rgb(var(--gx-card-rgb) / 0.5)',
       backdropFilter: 'blur(12px)',
       border: '1px solid rgba(0, 0, 0, 0.05)',
       borderRadius: '16px',
@@ -221,14 +224,14 @@ const EmissionsChart = () => {
           margin: '0 0 8px 0',
           fontWeight: '600'
         }}>
-          Emissions Tracking
+          {tx.emissionsTracking}
         </h3>
         <p style={{
-          color: '#333',
+          color: 'var(--gx-chartInk)',
           fontSize: fontSize.subtitle,
           margin: '0'
         }}>
-          Live carbon footprint monitoring across all scopes.
+          {tx.liveCarbonFootprintMonitoring}
         </p>
       </div>
 
@@ -241,7 +244,7 @@ const EmissionsChart = () => {
           value={chartType}
           onChange={(e) => setChartType(e.target.value)}
           style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.7)',
+            backgroundColor: 'rgb(var(--gx-card-rgb) / 0.7)',
             color: 'black',
             border: '1px solid rgba(0, 0, 0, 0.1)',
             borderRadius: '6px',
@@ -250,9 +253,9 @@ const EmissionsChart = () => {
             cursor: 'pointer'
           }}
         >
-          <option value="line">Line</option>
-          <option value="bar">Bar (Stacked)</option>
-          <option value="area">Area (Stacked)</option>
+          <option value="line">{tx.line}</option>
+          <option value="bar">{tx.barStacked}</option>
+          <option value="area">{tx.areaStacked}</option>
         </select>
       </div>
 
@@ -270,12 +273,12 @@ const EmissionsChart = () => {
       {/* Toggle Controls */}
       <div style={{ marginBottom: spacing.marginBottom }}>
         <div style={{
-          color: '#555',
+          color: 'var(--gx-chartText)',
           marginBottom: '8px',
           fontSize: fontSize.legend,
           textAlign: isMobile ? 'center' : 'left'
         }}>
-          Toggle Data Series:
+          {tx.toggleDataSeries}
         </div>
         <div style={{
           display: 'flex',
@@ -300,9 +303,9 @@ const EmissionsChart = () => {
                 fontWeight: '600'
               }}
             >
-              {scope === 'scope1' ? 'Scope 1' :
-               scope === 'scope2' ? 'Scope 2' :
-               scope === 'scope3' ? 'Scope 3' : 'Total'}
+              {scope === 'scope1' ? tx.scope1 :
+               scope === 'scope2' ? tx.scope2 :
+               scope === 'scope3' ? tx.scope3 : tx.total}
             </button>
           ))}
         </div>
@@ -319,47 +322,47 @@ const EmissionsChart = () => {
       }}>
         <div style={{ textAlign: 'center', flex: 1 }}>
           <div style={{
-            color: '#1AC99F',
+            color: 'var(--gx-accent)',
             fontSize: fontSize.stats,
             fontWeight: '600'
           }}>
             {lastEmissionYear.total ? lastEmissionYear.total.toLocaleString() : 'N/A'}
           </div>
           <div style={{
-            color: '#555',
+            color: 'var(--gx-chartText)',
             fontSize: fontSize.statsLabel
           }}>
-            Latest tCO₂e
+            {tx.latestTcoE}
           </div>
         </div>
         <div style={{ textAlign: 'center', flex: 1 }}>
           <div style={{
-            color: percentageChange > 0 ? '#E74C3C' : '#2ECC71',
+            color: percentageChange > 0 ? 'var(--gx-chartUp)' : 'var(--gx-chartDown)',
             fontSize: fontSize.stats,
             fontWeight: '600'
           }}>
             {percentageChange}%
           </div>
           <div style={{
-            color: '#555',
+            color: 'var(--gx-chartText)',
             fontSize: fontSize.statsLabel
           }}>
-            vs {firstEmissionYear.year || 'Start'}
+            {tx.vs}{' '}{firstEmissionYear.year || tx.start}
           </div>
         </div>
         <div style={{ textAlign: 'center', flex: 1 }}>
           <div style={{
-            color: '#3498db',
+            color: 'var(--gx-chartBlue)',
             fontSize: fontSize.stats,
             fontWeight: '600'
           }}>
             {emissionsData.length}
           </div>
           <div style={{
-            color: '#555',
+            color: 'var(--gx-chartText)',
             fontSize: fontSize.statsLabel
           }}>
-            Years of progress
+            {tx.yearsOfProgress}
           </div>
         </div>
       </div>

@@ -14,15 +14,19 @@ import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import { T, Section, SectionHeader, ArrowLink, Pill, Reveal } from '../common';
 import { PlatformStack } from './diagrams';
 import { AppVisual } from './appVisuals';
+import { tint, useContent } from '../../../site/runtime';
+import { followTheme } from '../../../site/tokens';
+import pageCopy from '../../../content/home';
 
 export const solutionHref = (s) => `/solutions/${s.key}`;
 const nameOf = (s) => (Array.isArray(s.title) && s.title.filter(Boolean).join(' ')) || s.tag || s.key;
 
 const VARIANT = { 'zero-carbon': 'carbon', zerocarbon: 'carbon', esglink: 'esg', 'carbon-project-os': 'project' };
-const variantFor = (s, i) => VARIANT[s.key] || ['carbon', 'esg', 'project'][i % 3];
+const variantFor = (s, i) => s.visual || VARIANT[s.key] || ['carbon', 'esg', 'project'][i % 3];
 
 function AppCard({ s, index, on }) {
-  const color = s.primaryColor || T.accent;
+  const tx = useContent(pageCopy, 'ui.appCard');
+  const color = followTheme(s.primaryColor) || T.accent;
   const num = String(index + 1).padStart(2, '0');
   const [label, category] = (s.categoryLabel || '').split('/').map((x) => x.trim());
   const active = (p) => /active/i.test(p.status || '');
@@ -30,21 +34,21 @@ function AppCard({ s, index, on }) {
   return (
     <Box sx={{
       height: '100%', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '0.95fr 1.05fr' }, borderRadius: { xs: '24px', md: '30px' }, overflow: 'hidden',
-      bgcolor: '#fff', border: `1px solid ${on ? `${color}55` : T.line}`,
-      boxShadow: on ? `0 40px 80px -48px ${color}, 0 20px 40px -30px rgba(6,46,40,.35)` : '0 14px 30px -26px rgba(6,46,40,.4)',
+      bgcolor: 'var(--gx-card)', border: `1px solid ${on ? `${tint(color, '55')}` : T.line}`,
+      boxShadow: on ? `0 40px 80px -48px ${color}, 0 20px 40px -30px rgb(var(--gx-dark-rgb) / .35)` : '0 14px 30px -26px rgb(var(--gx-dark-rgb) / .4)',
       transition: 'box-shadow .5s, border-color .5s',
     }}>
       {/* visual */}
       <Box sx={{ position: 'relative', minHeight: { xs: 210, md: 400 }, display: 'flex', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 3 }, pt: { xs: 6, md: 7 }, pb: { xs: 5, md: 7 },
-        background: `radial-gradient(90% 70% at 50% 40%, ${color}1F, transparent 70%), linear-gradient(160deg, ${color}14, #F6FBF9 60%)`, borderRight: { md: `1px solid ${T.lineSolid}` }, borderBottom: { xs: `1px solid ${T.lineSolid}`, md: 0 } }}>
-        <Box aria-hidden sx={{ position: 'absolute', inset: 0, opacity: 0.6, backgroundImage: `radial-gradient(${color}30 1px, transparent 1px)`, backgroundSize: '18px 18px', maskImage: 'radial-gradient(70% 70% at 50% 50%, #000, transparent)', WebkitMaskImage: 'radial-gradient(70% 70% at 50% 50%, #000, transparent)' }} />
-        <Typography aria-hidden sx={{ position: 'absolute', top: { xs: 14, md: 22 }, left: { xs: 18, md: 26 }, fontFamily: T.head, fontWeight: 800, fontSize: { xs: 40, md: 54 }, lineHeight: 1, color: 'transparent', WebkitTextStroke: `1.5px ${color}66` }}>{num}</Typography>
-        <Typography sx={{ position: 'absolute', top: { xs: 20, md: 30 }, right: { xs: 18, md: 26 }, fontFamily: T.text, fontSize: 10.5, fontWeight: 700, letterSpacing: '.14em', color: T.muted }}>ILLUSTRATIVE</Typography>
+        background: `radial-gradient(90% 70% at 50% 40%, ${tint(color, '1F')}, transparent 70%), linear-gradient(160deg, ${tint(color, '14')}, var(--gx-tintC) 60%)`, borderRight: { md: `1px solid ${T.lineSolid}` }, borderBottom: { xs: `1px solid ${T.lineSolid}`, md: 0 } }}>
+        <Box aria-hidden sx={{ position: 'absolute', inset: 0, opacity: 0.6, backgroundImage: `radial-gradient(${tint(color, '30')} 1px, transparent 1px)`, backgroundSize: '18px 18px', maskImage: 'radial-gradient(70% 70% at 50% 50%, #000, transparent)', WebkitMaskImage: 'radial-gradient(70% 70% at 50% 50%, #000, transparent)' }} />
+        <Typography aria-hidden sx={{ position: 'absolute', top: { xs: 14, md: 22 }, left: { xs: 18, md: 26 }, fontFamily: T.head, fontWeight: 800, fontSize: { xs: 40, md: 54 }, lineHeight: 1, color: 'transparent', WebkitTextStroke: `1.5px ${tint(color, '66')}` }}>{num}</Typography>
+        <Typography sx={{ position: 'absolute', top: { xs: 20, md: 30 }, right: { xs: 18, md: 26 }, fontFamily: T.text, fontSize: 10.5, fontWeight: 700, letterSpacing: '.14em', color: T.muted }}>{tx.illustrative}</Typography>
         <Box sx={{ position: 'relative', width: '100%', maxWidth: 420, aspectRatio: '360 / 210' }}>
           <AppVisual key={on ? 'on' : 'off'} variant={variantFor(s, index)} color={color} tags={s.alignedWith} play={on} />
         </Box>
         {category && (
-          <Box sx={{ position: 'absolute', bottom: { xs: 14, md: 22 }, left: { xs: 18, md: 26 }, px: 1.4, py: 0.5, borderRadius: '999px', bgcolor: '#fff', border: `1px solid ${color}55`, fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.12em', color: T.ink }}>
+          <Box sx={{ position: 'absolute', bottom: { xs: 14, md: 22 }, left: { xs: 18, md: 26 }, px: 1.4, py: 0.5, borderRadius: '999px', bgcolor: 'var(--gx-card)', border: `1px solid ${tint(color, '55')}`, fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '.12em', color: T.ink }}>
             {category}
           </Box>
         )}
@@ -60,7 +64,7 @@ function AppCard({ s, index, on }) {
         {s.pills?.length > 0 && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 2.5 }}>
             {s.pills.map((p) => (
-              <Pill key={p.label} tone={active(p) ? 'accent' : 'muted'} sx={active(p) ? { '&::before': { content: '""', width: 6, height: 6, borderRadius: '50%', bgcolor: T.accent, mr: 0.5, boxShadow: `0 0 0 3px ${T.accent}33` } } : undefined}>
+              <Pill key={p.label} tone={active(p) ? 'accent' : 'muted'} sx={active(p) ? { '&::before': { content: '""', width: 6, height: 6, borderRadius: '50%', bgcolor: T.accent, mr: 0.5, boxShadow: `0 0 0 3px ${tint(T.accent, '33')}` } } : undefined}>
                 {p.label}{p.status ? ` · ${p.status}` : ''}
               </Pill>
             ))}
@@ -70,11 +74,11 @@ function AppCard({ s, index, on }) {
         <Box sx={{ mt: 'auto' }}>
           {s.alignedWith?.length > 0 && (
             <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75, borderTop: `1px solid ${T.lineSolid}`, pt: 2, mb: 2.5 }}>
-              <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.muted, mr: 0.5 }}>Aligned with</Typography>
+              <Typography sx={{ fontFamily: T.text, fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.muted, mr: 0.5 }}>{tx.alignedWith}</Typography>
               {s.alignedWith.map((a) => <Pill key={a}>{a}</Pill>)}
             </Box>
           )}
-          <ArrowLink href={solutionHref(s)} sx={{ color }}>Explore {nameOf(s)}</ArrowLink>
+          <ArrowLink href={solutionHref(s)} sx={{ color }}>{tx.explore}{' '}{nameOf(s)}</ArrowLink>
         </Box>
       </Box>
     </Box>
@@ -83,12 +87,13 @@ function AppCard({ s, index, on }) {
 
 const arrowSx = {
   all: 'unset', boxSizing: 'border-box', cursor: 'pointer', width: 46, height: 46, borderRadius: '50%', display: 'grid', placeItems: 'center',
-  bgcolor: '#fff', color: T.ink, border: `1px solid ${T.line}`, boxShadow: '0 10px 24px -18px rgba(6,46,40,.6)',
-  transition: 'all .25s', '&:hover:not(:disabled)': { bgcolor: T.ink, color: '#fff', borderColor: T.ink }, '&:disabled': { opacity: 0.35, cursor: 'default' },
+  bgcolor: 'var(--gx-card)', color: T.ink, border: `1px solid ${T.line}`, boxShadow: '0 10px 24px -18px rgb(var(--gx-dark-rgb) / .6)',
+  transition: 'all .25s', '&:hover:not(:disabled)': { bgcolor: 'var(--gx-inkSolid, var(--gx-ink))', color: 'var(--gx-onDark)', borderColor: T.ink }, '&:disabled': { opacity: 0.35, cursor: 'default' },
   '&:focus-visible': { outline: `2px solid ${T.accent}`, outlineOffset: 2 },
 };
 
 export default function EcosystemSection({ ecosystem, solutions }) {
+  const tx = useContent(pageCopy, 'ui.ecosystemSection');
   const swiperRef = useRef(null);
   const [idx, setIdx] = useState(0);
   const tabsRef = useRef(null);
@@ -114,13 +119,13 @@ export default function EcosystemSection({ ecosystem, solutions }) {
       <Reveal y={30}>
         {/* tabs + arrows */}
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: { xs: 2, md: 3 } }}>
-          <Box ref={tabsRef} role="tablist" aria-label="Applications" sx={{ position: 'relative', minWidth: 0, display: 'flex', gap: 0.5, p: 0.5, borderRadius: '999px', bgcolor: 'rgba(26,201,159,.08)', border: `1px solid ${T.line}`, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+          <Box ref={tabsRef} role="tablist" aria-label={tx.applicationsAria} sx={{ position: 'relative', minWidth: 0, display: 'flex', gap: 0.5, p: 0.5, borderRadius: '999px', bgcolor: 'rgb(var(--gx-accent-rgb) / .08)', border: `1px solid ${T.line}`, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
             {apps.map((s, i) => {
               const on = i === idx;
               return (
                 <Box key={s.key} component="button" type="button" role="tab" aria-selected={on} onClick={() => go(i)}
-                  sx={{ all: 'unset', boxSizing: 'border-box', position: 'relative', cursor: 'pointer', px: { xs: 1.5, sm: 2.25 }, py: 1, borderRadius: '999px', whiteSpace: 'nowrap', fontFamily: T.head, fontWeight: 600, fontSize: { xs: 13, sm: 14.5 }, color: on ? '#fff' : T.body, transition: 'color .3s', '&:focus-visible': { outline: `2px solid ${T.accent}` } }}>
-                  {on && <Box component={motion.span} layoutId="eco-tab" transition={{ type: 'spring', stiffness: 420, damping: 34 }} sx={{ position: 'absolute', inset: 0, borderRadius: '999px', background: T.gradient, boxShadow: '0 8px 18px -10px rgba(14,154,120,.9)' }} />}
+                  sx={{ all: 'unset', boxSizing: 'border-box', position: 'relative', cursor: 'pointer', px: { xs: 1.5, sm: 2.25 }, py: 1, borderRadius: '999px', whiteSpace: 'nowrap', fontFamily: T.head, fontWeight: 600, fontSize: { xs: 13, sm: 14.5 }, color: on ? 'var(--gx-onDark)' : T.body, transition: 'color .3s', '&:focus-visible': { outline: `2px solid ${T.accent}` } }}>
+                  {on && <Box component={motion.span} layoutId="eco-tab" transition={{ type: 'spring', stiffness: 420, damping: 34 }} sx={{ position: 'absolute', inset: 0, borderRadius: '999px', background: T.gradient, boxShadow: '0 8px 18px -10px rgb(var(--gx-accentDark-rgb) / .9)' }} />}
                   <Box component="span" sx={{ position: 'relative' }}>
                     <Box component="span" sx={{ opacity: 0.6, mr: 0.75, fontSize: '0.85em' }}>{String(i + 1).padStart(2, '0')}</Box>{nameOf(s)}
                   </Box>
@@ -129,8 +134,8 @@ export default function EcosystemSection({ ecosystem, solutions }) {
             })}
           </Box>
           <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1 }}>
-            <Box component="button" type="button" aria-label="Previous application" disabled={idx === 0} onClick={() => go(idx - 1)} sx={arrowSx}><ChevronLeftRoundedIcon /></Box>
-            <Box component="button" type="button" aria-label="Next application" disabled={idx === apps.length - 1} onClick={() => go(idx + 1)} sx={arrowSx}><ChevronRightRoundedIcon /></Box>
+            <Box component="button" type="button" aria-label={tx.previousApplicationAria} disabled={idx === 0} onClick={() => go(idx - 1)} sx={arrowSx}><ChevronLeftRoundedIcon /></Box>
+            <Box component="button" type="button" aria-label={tx.nextApplicationAria} disabled={idx === apps.length - 1} onClick={() => go(idx + 1)} sx={arrowSx}><ChevronRightRoundedIcon /></Box>
           </Box>
         </Box>
 
@@ -161,7 +166,7 @@ export default function EcosystemSection({ ecosystem, solutions }) {
         {/* progress */}
         <Box aria-hidden sx={{ display: 'flex', justifyContent: 'center', gap: 0.75, mt: 1 }}>
           {apps.map((s, i) => (
-            <Box key={s.key} onClick={() => go(i)} sx={{ cursor: 'pointer', height: 4, width: i === idx ? 36 : 14, borderRadius: 2, bgcolor: i === idx ? T.accent : 'rgba(26,201,159,.25)', transition: 'all .35s' }} />
+            <Box key={s.key} onClick={() => go(i)} sx={{ cursor: 'pointer', height: 4, width: i === idx ? 36 : 14, borderRadius: 2, bgcolor: i === idx ? T.accent : 'rgb(var(--gx-accent-rgb) / .25)', transition: 'all .35s' }} />
           ))}
         </Box>
       </Reveal>

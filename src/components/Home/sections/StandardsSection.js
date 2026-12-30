@@ -8,34 +8,37 @@ import { Box, Typography } from '@mui/material';
 import { keyframes } from '@emotion/react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { T, Section, SectionHeader, ArrowLink, Note, Reveal } from '../common';
+import { fill, tint, useContent } from '../../../site/runtime';
+import pageCopy from '../../../content/home';
 
-const REL_COLOR = { Software: '#13A883', Advisory: '#2E8B8B', Methodology: '#4F7FD6', Readiness: '#C9861E' };
-const REL_HINT = { Software: 'in our software workflows', Advisory: 'through advisory', Methodology: 'methodology application', Readiness: 'readiness support' };
-const TINTS = ['#1AC99F', '#22B8A0', '#2E8B8B', '#4FC3C7', '#7FA8F0', '#3EE0B5'];
-const NEUTRAL = '#A9C2BC';
+const REL_COLOR = { Software: 'var(--gx-relSoftware)', Advisory: 'var(--gx-teal)', Methodology: 'var(--gx-relMethod)', Readiness: 'var(--gx-relReady)' };
+
+const TINTS = ['var(--gx-accent)', 'var(--gx-sea)', 'var(--gx-teal)', 'var(--gx-aqua)', 'var(--gx-sky)', 'var(--gx-mint)'];
+const NEUTRAL = 'var(--gx-relNone)';
 
 const float = keyframes`0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}`;
 const sweep = keyframes`0%{transform:translateX(-120%)}100%{transform:translateX(220%)}`;
 
 /** One glass layer of the stack. */
 function Layer({ g, i, n, tint, on, anyOn, lifted, rel, hot, setHot, onPick }) {
+  const tx = useContent(pageCopy, 'ui.layer');
   const level = n - 1 - i; // first area sits on top
   const z = level * 82 + (lifted ? 70 : 0) + (on ? 16 : 0);
   return (
-    <Box component="button" type="button" onClick={onPick} aria-pressed={on} aria-label={`${g.name}: ${g.items.length} frameworks`}
+    <Box component="button" type="button" onClick={onPick} aria-pressed={on} aria-label={fill(tx.nameCountFrameworks, { name: g.name, count: g.items.length })}
       sx={{
         all: 'unset', boxSizing: 'border-box', cursor: 'pointer', position: 'absolute', inset: 0, borderRadius: '30px', overflow: 'hidden',
         transformStyle: 'preserve-3d', transform: `translateZ(${z}px)`,
         transition: 'transform .75s cubic-bezier(.22,1,.36,1), opacity .4s, box-shadow .4s, border-color .3s',
-        background: on ? `linear-gradient(135deg, #ffffff 10%, ${tint}2E)` : 'linear-gradient(135deg, rgba(255,255,255,.9), rgba(232,247,242,.78))',
-        border: `1.5px solid ${on ? tint : 'rgba(26,201,159,.3)'}`,
-        boxShadow: on ? `0 0 0 7px ${tint}24, 0 50px 70px -30px rgba(6,46,40,.45)` : '0 34px 50px -30px rgba(6,46,40,.4)',
+        background: on ? `linear-gradient(135deg, var(--gx-card) 10%, ${tint(tint, '2E')})` : 'linear-gradient(135deg, rgb(var(--gx-card-rgb) / .9), rgb(var(--gx-mintBand-rgb) / .78))',
+        border: `1.5px solid ${on ? tint : 'rgb(var(--gx-accent-rgb) / .3)'}`,
+        boxShadow: on ? `0 0 0 7px ${tint(tint, '24')}, 0 50px 70px -30px rgb(var(--gx-dark-rgb) / .45)` : '0 34px 50px -30px rgb(var(--gx-dark-rgb) / .4)',
         opacity: anyOn && !on ? 0.6 : 1,
         '&:hover': { borderColor: tint, opacity: 1 },
         '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 4 },
       }}>
       {/* light sweep across the active layer */}
-      {on && <Box aria-hidden sx={{ position: 'absolute', top: 0, bottom: 0, width: '45%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent)', animation: `${sweep} 2.8s ease-in-out infinite`, pointerEvents: 'none' }} />}
+      {on && <Box aria-hidden sx={{ position: 'absolute', top: 0, bottom: 0, width: '45%', background: 'linear-gradient(90deg, transparent, rgb(var(--gx-card-rgb) / .75), transparent)', animation: `${sweep} 2.8s ease-in-out infinite`, pointerEvents: 'none' }} />}
       {/* framework tiles */}
       <Box sx={{ position: 'absolute', top: 24, left: 24, right: 24, display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '10px' }}>
         {g.items.map((f) => {
@@ -46,7 +49,7 @@ function Layer({ g, i, n, tint, on, anyOn, lifted, rel, hot, setHot, onPick }) {
             <Box key={f._id} title={f.name} onMouseEnter={() => setHot(f.name)} onMouseLeave={() => setHot('')}
               sx={{
                 aspectRatio: '1', borderRadius: '11px', bgcolor: c, opacity: lit ? 1 : 0.16,
-                boxShadow: isHot ? `0 0 0 4px #fff, 0 0 0 7px ${c}` : `inset 0 -6px 0 rgba(0,0,0,.12)`,
+                boxShadow: isHot ? `0 0 0 4px var(--gx-card), 0 0 0 7px ${c}` : `inset 0 -6px 0 rgba(0,0,0,.12)`,
                 transform: isHot ? 'scale(1.18)' : 'scale(1)', transition: 'transform .35s cubic-bezier(.22,1,.36,1), opacity .3s, box-shadow .3s',
               }} />
           );
@@ -62,18 +65,20 @@ function Layer({ g, i, n, tint, on, anyOn, lifted, rel, hot, setHot, onPick }) {
 }
 
 function Stack({ groups, tab, setTab, rel, hot, setHot, hotInfo }) {
+  const REL_HINT = useContent(pageCopy, 'ui.relHint');
+  const tx = useContent(pageCopy, 'ui.stack');
   const reduce = useReducedMotion();
   const n = groups.length;
   const activeIdx = groups.findIndex((g) => String(g._id) === tab);
   const ISO = 'rotateX(58deg) rotateZ(-38deg)';
   return (
     <Box sx={{ position: 'relative', height: { xs: 330, sm: 440, lg: 580 } }}>
-      <Box aria-hidden sx={{ position: 'absolute', inset: '14% 8% 10%', borderRadius: '50%', background: 'radial-gradient(circle, rgba(26,201,159,.2), transparent 65%)', filter: 'blur(20px)' }} />
+      <Box aria-hidden sx={{ position: 'absolute', inset: '14% 8% 10%', borderRadius: '50%', background: 'radial-gradient(circle, rgb(var(--gx-accent-rgb) / .2), transparent 65%)', filter: 'blur(20px)' }} />
       <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', perspective: '1800px', pt: { xs: 7, sm: 10, lg: 16 } }}>
         <Box sx={{ animation: reduce ? 'none' : `${float} 6s ease-in-out infinite` }}>
           <Box sx={{ position: 'relative', width: 300, height: 300, transformStyle: 'preserve-3d', transform: { xs: `scale(.66) ${ISO}`, sm: `scale(.82) ${ISO}`, lg: ISO } }}>
             {/* floor shadow */}
-            <Box aria-hidden sx={{ position: 'absolute', inset: -30, borderRadius: '40px', background: 'radial-gradient(closest-side, rgba(6,46,40,.18), transparent)', transform: 'translateZ(-30px)' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: -30, borderRadius: '40px', background: 'radial-gradient(closest-side, rgb(var(--gx-dark-rgb) / .18), transparent)', transform: 'translateZ(-30px)' }} />
             {groups.map((g, i) => {
               const on = i === activeIdx;
               const lifted = activeIdx >= 0 && i < activeIdx; // layers above the picked one open up
@@ -86,7 +91,7 @@ function Stack({ groups, tab, setTab, rel, hot, setHot, hotInfo }) {
         </Box>
       </Box>
       {/* readout */}
-      <Box aria-live="polite" sx={{ position: 'absolute', left: '50%', bottom: 4, transform: 'translateX(-50%)', maxWidth: '94%', display: 'inline-flex', alignItems: 'center', gap: 1, px: 1.75, py: 0.85, borderRadius: '999px', bgcolor: 'rgba(255,255,255,.92)', border: `1px solid ${T.line}`, boxShadow: '0 12px 30px -18px rgba(6,46,40,.5)', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+      <Box aria-live="polite" sx={{ position: 'absolute', left: '50%', bottom: 4, transform: 'translateX(-50%)', maxWidth: '94%', display: 'inline-flex', alignItems: 'center', gap: 1, px: 1.75, py: 0.85, borderRadius: '999px', bgcolor: 'rgb(var(--gx-card-rgb) / .92)', border: `1px solid ${T.line}`, boxShadow: '0 12px 30px -18px rgb(var(--gx-dark-rgb) / .5)', whiteSpace: 'nowrap', overflow: 'hidden' }}>
         {hotInfo ? (
           <>
             <Box sx={{ width: 10, height: 10, borderRadius: '3px', flexShrink: 0, bgcolor: REL_COLOR[hotInfo.relationship] || NEUTRAL }} />
@@ -94,7 +99,7 @@ function Stack({ groups, tab, setTab, rel, hot, setHot, hotInfo }) {
             {hotInfo.relationship && <Typography noWrap sx={{ fontFamily: T.text, fontSize: 12.5, color: T.muted }}>· {REL_HINT[hotInfo.relationship] || hotInfo.relationship}</Typography>}
           </>
         ) : (
-          <Typography sx={{ fontFamily: T.text, fontSize: 12.5, fontWeight: 600, color: T.muted }}>Tap a layer to open it · hover a tile for its name</Typography>
+          <Typography sx={{ fontFamily: T.text, fontSize: 12.5, fontWeight: 600, color: T.muted }}>{tx.tapALayerTo}</Typography>
         )}
       </Box>
     </Box>
@@ -102,6 +107,8 @@ function Stack({ groups, tab, setTab, rel, hot, setHot, hotInfo }) {
 }
 
 export default function StandardsSection({ standards, pbs }) {
+  const REL_HINT = useContent(pageCopy, 'ui.relHint');
+  const tx = useContent(pageCopy, 'ui.standardsSection');
   const reduce = useReducedMotion();
   const [rel, setRel] = useState('');
   const [tab, setTab] = useState('all');
@@ -132,14 +139,14 @@ export default function StandardsSection({ standards, pbs }) {
 
         {/* explorer */}
         <Reveal delay={0.1}>
-          <Box sx={{ borderRadius: '26px', bgcolor: 'rgba(255,255,255,.85)', border: `1px solid ${T.line}`, boxShadow: T.shadow, overflow: 'hidden', backdropFilter: 'blur(10px)' }}>
+          <Box sx={{ borderRadius: '26px', bgcolor: 'rgb(var(--gx-card-rgb) / .85)', border: `1px solid ${T.line}`, boxShadow: T.shadow, overflow: 'hidden', backdropFilter: 'blur(10px)' }}>
             {/* area pills — one scrolling row */}
-            <Box role="tablist" aria-label="Framework areas" sx={{ display: 'flex', gap: 0.75, p: 1.25, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, borderBottom: `1px solid ${T.lineSolid}`, maskImage: 'linear-gradient(90deg, #000 88%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 88%, transparent)' }}>
+            <Box role="tablist" aria-label={tx.frameworkAreasAria} sx={{ display: 'flex', gap: 0.75, p: 1.25, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, borderBottom: `1px solid ${T.lineSolid}`, maskImage: 'linear-gradient(90deg, #000 88%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 88%, transparent)' }}>
               {tabs.map((g) => {
                 const on = tab === g._id;
                 return (
                   <Box key={g._id} component="button" type="button" role="tab" aria-selected={on} onClick={() => setTab(g._id)}
-                    sx={{ all: 'unset', boxSizing: 'border-box', position: 'relative', flexShrink: 0, cursor: 'pointer', px: 1.6, py: 0.85, borderRadius: '999px', fontFamily: T.text, fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap', color: on ? '#fff' : T.body, transition: 'color .25s', '&:hover': { color: on ? '#fff' : T.ink }, '&:focus-visible': { outline: `2px solid ${T.accent}` } }}>
+                    sx={{ all: 'unset', boxSizing: 'border-box', position: 'relative', flexShrink: 0, cursor: 'pointer', px: 1.6, py: 0.85, borderRadius: '999px', fontFamily: T.text, fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap', color: on ? 'var(--gx-onDark)' : T.body, transition: 'color .25s', '&:hover': { color: on ? 'var(--gx-onDark)' : T.ink }, '&:focus-visible': { outline: `2px solid ${T.accent}` } }}>
                     {on && <Box component={motion.span} layoutId="std-tab" transition={{ type: 'spring', stiffness: 420, damping: 34 }} sx={{ position: 'absolute', inset: 0, borderRadius: '999px', background: T.gradient, zIndex: 0 }} />}
                     <Box component="span" sx={{ position: 'relative', zIndex: 1 }}>{g.name} <Box component="span" sx={{ opacity: 0.7, fontWeight: 500 }}>{g.count}</Box></Box>
                   </Box>
@@ -150,8 +157,8 @@ export default function StandardsSection({ standards, pbs }) {
             {/* title + relationship filter */}
             <Box sx={{ px: { xs: 2, md: 2.75 }, pt: 2.25, pb: 1.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, mb: 1.5 }}>
-                <Typography sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 18, md: 20 }, color: T.ink }}>{tab === 'all' ? 'All frameworks' : shownGroups[0]?.name}</Typography>
-                <Typography sx={{ fontFamily: T.text, fontSize: 13, color: T.muted, whiteSpace: 'nowrap' }}>{rel ? `${litCount} of ${list.length}` : `${list.length} frameworks`}</Typography>
+                <Typography sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 18, md: 20 }, color: T.ink }}>{tab === 'all' ? tx.allFrameworks : shownGroups[0]?.name}</Typography>
+                <Typography sx={{ fontFamily: T.text, fontSize: 13, color: T.muted, whiteSpace: 'nowrap' }}>{rel ? `${litCount} of ${list.length}` : fill(tx.countFrameworks, { count: list.length })}</Typography>
               </Box>
               {usedRel.length > 0 && (
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
@@ -160,9 +167,9 @@ export default function StandardsSection({ standards, pbs }) {
                     return (
                       <Box key={r} component="button" type="button" aria-pressed={on} onClick={() => setRel(on ? '' : r)} title={REL_HINT[r]}
                         sx={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.2, py: 0.5, borderRadius: '999px',
-                          bgcolor: on ? REL_COLOR[r] : 'transparent', color: on ? '#fff' : T.body, border: `1px solid ${on ? REL_COLOR[r] : T.lineSolid}`,
+                          bgcolor: on ? REL_COLOR[r] : 'transparent', color: on ? 'var(--gx-onDark)' : T.body, border: `1px solid ${on ? REL_COLOR[r] : T.lineSolid}`,
                           fontFamily: T.text, fontSize: 12.5, fontWeight: 600, transition: 'all .25s', '&:hover': { borderColor: REL_COLOR[r] }, '&:focus-visible': { outline: `2px solid ${T.accent}`, outlineOffset: 2 } }}>
-                        <Box aria-hidden sx={{ width: 9, height: 9, borderRadius: '3px', bgcolor: on ? '#fff' : REL_COLOR[r] }} />{r}
+                        <Box aria-hidden sx={{ width: 9, height: 9, borderRadius: '3px', bgcolor: on ? 'var(--gx-card)' : REL_COLOR[r] }} />{r}
                       </Box>
                     );
                   })}
@@ -182,7 +189,7 @@ export default function StandardsSection({ standards, pbs }) {
                     <Box component="li" key={f._id} tabIndex={0} onMouseEnter={() => setHot(f.name)} onMouseLeave={() => setHot('')} onFocus={() => setHot(f.name)} onBlur={() => setHot('')}
                       sx={{
                         display: 'grid', gridTemplateColumns: '12px 1fr auto', alignItems: 'center', gap: 1.5, px: 1.25, py: 1.1, borderRadius: '12px', outline: 'none',
-                        bgcolor: isHot ? `${c}14` : 'transparent', opacity: lit(f) ? 1 : 0.3, transition: 'background-color .2s, opacity .3s',
+                        bgcolor: isHot ? `${tint(c, '14')}` : 'transparent', opacity: lit(f) ? 1 : 0.3, transition: 'background-color .2s, opacity .3s',
                         '& + &': { borderTop: isHot ? '1px solid transparent' : `1px solid ${T.lineSolid}` },
                         '&:focus-visible': { outline: `2px solid ${T.accent}` },
                       }}>
@@ -191,7 +198,7 @@ export default function StandardsSection({ standards, pbs }) {
                         <Typography sx={{ fontFamily: T.text, fontSize: 14.5, fontWeight: isHot ? 600 : 500, color: T.ink, lineHeight: 1.35 }}>{f.name}</Typography>
                         {tab === 'all' && <Typography noWrap sx={{ fontFamily: T.text, fontSize: 12, color: T.muted }}>{f.groupName}</Typography>}
                       </Box>
-                      {f.relationship && <Box sx={{ px: 1, py: 0.3, borderRadius: '6px', bgcolor: `${c}18`, color: c, fontFamily: T.text, fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap' }}>{f.relationship}</Box>}
+                      {f.relationship && <Box sx={{ px: 1, py: 0.3, borderRadius: '6px', bgcolor: `${tint(c, '18')}`, color: c, fontFamily: T.text, fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap' }}>{f.relationship}</Box>}
                     </Box>
                   );
                 })}
