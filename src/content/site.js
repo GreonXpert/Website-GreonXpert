@@ -5,7 +5,7 @@
 const data = {
   brand: { name: 'GreOn Xpert', logo: 'img:/brand/logo.png' },
   seo: {
-    title: 'GreOn Xpert — Carbon, ESG & Climate-Project Intelligence',
+    title: 'GreOn Xpert - Carbon, ESG & Climate-Project Intelligence',
     description: 'Measure emissions, govern ESG disclosures and develop climate projects with connected software, operational data and specialist expertise.',
     shareImage: 'img:/logo512.png',
     tabIcon: 'img:/favicon.ico',
