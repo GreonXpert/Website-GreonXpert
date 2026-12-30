@@ -5,8 +5,6 @@ import page from '../../content/faq';
 import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
 
-export const revalidate = 60;
-
 export async function generateMetadata() {
   const content = contentFor(await loadSite(), page);
   return seoMeta(content.seo, '/faq', SITE_URL);

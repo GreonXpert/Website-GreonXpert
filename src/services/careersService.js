@@ -3,6 +3,7 @@
 // Loads active job openings on the server (the route revalidates) and
 // normalises each record for the Careers page.
 import { API_BASE } from './homeService';
+import { liveFetch } from '../lib/liveFetch';
 
 const baseFor = () => (typeof window === 'undefined' && process.env.API_INTERNAL_BASE) || API_BASE;
 
@@ -40,7 +41,7 @@ export function normalizeJob(j) {
 export async function loadJobs(init) {
   try {
     const q = new URLSearchParams({ status: 'active', limit: '50', sort: '-featured,-createdAt' });
-    const res = await fetch(`${baseFor()}/api/careers?${q}`, { headers: { Accept: 'application/json' }, ...init });
+    const res = await liveFetch(`${baseFor()}/api/careers?${q}`, { headers: { Accept: 'application/json' }, ...init });
     if (!res.ok) throw new Error(`careers → ${res.status}`);
     const body = await res.json();
     const d = body?.data;

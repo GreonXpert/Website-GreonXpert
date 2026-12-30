@@ -1,13 +1,11 @@
 // Solutions hub — server-rendered from the published Solution records
-// (refreshed every 60 s) plus the brief content in data/solutionsContent.
+// plus the brief content in data/solutionsContent.
 import SolutionsHub from '../../components/Solutions/SolutionsHub';
 import { loadSolutions } from '../../services/solutionsService';
 import page from '../../content/solutions';
 import { withItems } from '../../site/items';
 import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
-
-export const revalidate = 60;
 
 export async function generateMetadata() {
   const { seo } = contentFor(await loadSite(), page).hub;
@@ -25,7 +23,7 @@ function jsonLd(solutions) {
 }
 
 export default async function Page() {
-  const [{ ok, solutions: records }, site] = await Promise.all([loadSolutions({ next: { revalidate: 60 } }), loadSite()]);
+  const [{ ok, solutions: records }, site] = await Promise.all([loadSolutions({ live: true }), loadSite()]);
   const solutions = withItems(site, 'solution', records);
   return (
     <>

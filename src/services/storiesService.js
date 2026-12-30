@@ -4,6 +4,7 @@
 // the first page of the requested category, the featured list, and a count per
 // category for the filter bar. Fails soft so the page can show a retry state.
 import { API_BASE } from './homeService';
+import { liveFetch } from '../lib/liveFetch';
 
 export const STORY_CATEGORIES = ['Blog', 'Video', 'Resources'];
 export const PAGE_SIZE = 12;
@@ -11,7 +12,7 @@ export const PAGE_SIZE = 12;
 const baseFor = () => (typeof window === 'undefined' && process.env.API_INTERNAL_BASE) || API_BASE;
 
 async function get(path, init) {
-  const res = await fetch(`${baseFor()}/api/stories${path}`, { headers: { Accept: 'application/json' }, ...init });
+  const res = await liveFetch(`${baseFor()}/api/stories${path}`, { headers: { Accept: 'application/json' }, ...init });
   if (!res.ok) throw new Error(`stories${path} → ${res.status}`);
   return res.json();
 }

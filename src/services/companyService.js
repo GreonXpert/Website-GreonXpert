@@ -5,11 +5,12 @@
 // The team list is reduced to the public fields the brief allows before it
 // leaves the server, so email, experience and hobbies never reach the page.
 import { API_BASE } from './homeService';
+import { liveFetch } from '../lib/liveFetch';
 
 const baseFor = () => (typeof window === 'undefined' && process.env.API_INTERNAL_BASE) || API_BASE;
 
 const get = async (path, init) => {
-  const res = await fetch(`${baseFor()}${path}`, { headers: { Accept: 'application/json' }, ...init });
+  const res = await liveFetch(`${baseFor()}${path}`, { headers: { Accept: 'application/json' }, ...init });
   if (!res.ok) throw new Error(`${path} → ${res.status}`);
   const body = await res.json();
   return Array.isArray(body?.data) ? body.data : [];

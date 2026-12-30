@@ -1,11 +1,12 @@
 // src/services/homeService.js
 //
 // Loads everything the Home page needs. `loadHomeData` runs on the server
-// (Next.js, revalidated every 60 s) so the page arrives fully rendered;
+// (Next.js, always the newest content) so the page arrives fully rendered;
 // `useHomeData` keeps it live in the browser through the public Socket.IO
 // namespace. Each call fails soft: a broken list only hides its own section,
 // and the copy falls back to the brief defaults.
 import { homeDefaults } from '../data/homeDefaults';
+import { liveFetch } from '../lib/liveFetch';
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE || process.env.REACT_APP_API_BASE || 'https://api.manage.greonxpert.com';
@@ -15,7 +16,7 @@ export const API_BASE =
 const baseFor = () => (typeof window === 'undefined' && process.env.API_INTERNAL_BASE) || API_BASE;
 
 const get = async (path, init) => {
-  const res = await fetch(`${baseFor()}${path}`, { headers: { Accept: 'application/json' }, ...init });
+  const res = await liveFetch(`${baseFor()}${path}`, { headers: { Accept: 'application/json' }, ...init });
   if (!res.ok) throw new Error(`${path} → ${res.status}`);
   return res.json();
 };

@@ -22,6 +22,9 @@ import { contentFor, loadSite } from '../site/server';
 import SiteProvider, { Sec } from '../site/SiteProvider';
 import { SITE_URL } from '../lib/site';
 
+// Every page is built from the newest admin content; next.config.mjs lets the CDN keep it 60 s.
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata() {
   const { seo, brand } = contentFor(await loadSite(), page);
   return {

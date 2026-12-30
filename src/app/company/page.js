@@ -5,8 +5,6 @@ import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { loadCompanyData } from '../../services/companyService';
 import { SITE_URL } from '../../lib/site';
 
-export const revalidate = 60;
-
 const seoOf = ({ seo }) => ({ title: seo.metaTitle, description: seo.metaDescription, image: seo.image });
 
 export async function generateMetadata() {
@@ -31,7 +29,7 @@ function jsonLd(content) {
 }
 
 export default async function Page() {
-  const [data, site] = await Promise.all([loadCompanyData({ next: { revalidate: 60 } }), loadSite()]);
+  const [data, site] = await Promise.all([loadCompanyData({ live: true }), loadSite()]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(contentFor(site, page)) }} />

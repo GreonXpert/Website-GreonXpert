@@ -4,6 +4,7 @@
 // normalises each record for the Projects page: image URLs resolved, legacy
 // fields (year, area, architect) kept, client hidden when the record says so.
 import { API_BASE } from './homeService';
+import { liveFetch } from '../lib/liveFetch';
 
 const baseFor = () => (typeof window === 'undefined' && process.env.API_INTERNAL_BASE) || API_BASE;
 
@@ -60,7 +61,7 @@ export function normalizeProject(p) {
 
 export async function loadProjects(init) {
   try {
-    const res = await fetch(`${baseFor()}/api/projects`, { headers: { Accept: 'application/json' }, ...init });
+    const res = await liveFetch(`${baseFor()}/api/projects`, { headers: { Accept: 'application/json' }, ...init });
     if (!res.ok) throw new Error(`projects → ${res.status}`);
     const body = await res.json();
     const list = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : [];

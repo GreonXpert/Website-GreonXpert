@@ -6,8 +6,6 @@ import page from '../../content/stories';
 import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
 
-export const revalidate = 60;
-
 const SLUG = { blog: 'Blog', blogs: 'Blog', articles: 'Blog', video: 'Video', videos: 'Video', resources: 'Resources', resource: 'Resources' };
 
 export function categoryFrom(slug) {
@@ -49,7 +47,7 @@ function jsonLd(stories, description) {
 }
 
 export async function renderStories(category, storyId) {
-  const [initial, site] = await Promise.all([loadStories(category === 'All' ? undefined : category, { next: { revalidate: 60 } }), loadSite()]);
+  const [initial, site] = await Promise.all([loadStories(category === 'All' ? undefined : category, { live: true }), loadSite()]);
   return (
     <>
       {initial.stories.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(initial.stories, contentFor(site, page).seo.description) }} />}
