@@ -1,13 +1,11 @@
-// Home route — server-rendered from the admin-managed content, refreshed every 60 s.
+// Home route — server-rendered from the admin-managed content.
 import HomePage from '../views/HomePage';
 import { loadHomeData } from '../services/homeService';
 import { homeSolution } from '../site/items';
 import { loadSite, seoMeta } from '../site/server';
 import { SITE_URL } from '../lib/site';
 
-export const revalidate = 60;
-
-const getData = () => loadHomeData({ next: { revalidate: 60 } });
+const getData = () => loadHomeData({ live: true });
 
 export async function generateMetadata() {
   const { home } = await getData();

@@ -15,6 +15,11 @@ const securityHeaders = [
   { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
 ];
 
+// Pages: the CDN keeps a copy for 60 s and visitors' browsers always check for a newer one.
+// (Next's default lets both show an old copy for up to a year while they fetch the new one.)
+const pageCache = [{ key: 'Cache-Control', value: 'public, max-age=0, s-maxage=60' }];
+const pages = 'company|solutions|projects|sustainability-stories|careers|contact-us|faq|privacy-policy|terms|cookie-policy|dpdp-notice';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -22,7 +27,11 @@ const nextConfig = {
   // Some browsers remember /page -> /page/ from the old site; redirecting back would loop, so serve both.
   skipTrailingSlashRedirect: true,
   outputFileTracingRoot: dirname,
-  headers: async () => [{ source: '/:path*', headers: securityHeaders }],
+  headers: async () => [
+    { source: '/:path*', headers: securityHeaders },
+    { source: '/', headers: pageCache },
+    { source: `/:page(${pages})/:rest*`, headers: pageCache },
+  ],
   // The old CRA env names are still read by legacy components; map them from the
   // Next.js public names (NEXT_PUBLIC_*) so both work. Never map secrets here.
   env: {

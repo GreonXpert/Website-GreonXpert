@@ -1,12 +1,10 @@
-// Projects — server-rendered from the approved project records (refreshed every 60 s).
+// Projects — server-rendered from the approved project records.
 import ProjectsPage from '../../components/Projects/ProjectsPage';
 import { loadProjects } from '../../services/projectsService';
 import page from '../../content/projects';
 import { withItems } from '../../site/items';
 import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
-
-export const revalidate = 60;
 
 export async function generateMetadata() {
   const content = contentFor(await loadSite(), page);
@@ -23,7 +21,7 @@ function jsonLd(projects) {
 }
 
 export default async function Page() {
-  const [{ ok, projects: records }, site] = await Promise.all([loadProjects({ next: { revalidate: 60 } }), loadSite()]);
+  const [{ ok, projects: records }, site] = await Promise.all([loadProjects({ live: true }), loadSite()]);
   const projects = withItems(site, 'project', records);
   return (
     <>

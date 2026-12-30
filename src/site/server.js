@@ -1,5 +1,6 @@
 // src/site/server.js — admin settings for server components and metadata.
 import sitePage from '../content/site';
+import { liveFetch } from '../lib/liveFetch';
 import { API_BASE, contactOf, imageSrc, mapStrings, merge, withContact } from './merge';
 
 const base = () => process.env.API_INTERNAL_BASE || API_BASE;
@@ -9,7 +10,7 @@ let last = EMPTY;
 /** Everything the admin changed; the defaults (or the last good copy) on error. */
 export async function loadSite() {
   try {
-    const res = await fetch(`${base()}/api/website/site`, { headers: { Accept: 'application/json' }, next: { revalidate: 60 } });
+    const res = await liveFetch(`${base()}/api/website/site`, { headers: { Accept: 'application/json' }, live: true });
     if (!res.ok) throw new Error(`site → ${res.status}`);
     const { data } = await res.json();
     last = { ...EMPTY, ...data };

@@ -6,10 +6,8 @@ import { withItems } from '../../../site/items';
 import { loadSite, seoMeta } from '../../../site/server';
 import { SITE_URL } from '../../../lib/site';
 
-export const revalidate = 60;
-
 async function getData() {
-  const [{ solutions }, site] = await Promise.all([loadSolutions({ next: { revalidate: 60 } }), loadSite()]);
+  const [{ solutions }, site] = await Promise.all([loadSolutions({ live: true }), loadSite()]);
   return { solutions: withItems(site, 'solution', solutions) };
 }
 

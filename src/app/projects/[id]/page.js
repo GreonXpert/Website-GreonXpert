@@ -1,5 +1,5 @@
-// Project detail — server-rendered from the approved project list (revalidates
-// every 60s), so the page also knows its neighbours for prev/next.
+// Project detail — server-rendered from the approved project list, so the page
+// also knows its neighbours for prev/next.
 import { notFound } from 'next/navigation';
 import ProjectDetailPage from '../../../components/Projects/ProjectDetailPage';
 import { loadProjects } from '../../../services/projectsService';
@@ -7,10 +7,8 @@ import { withItems } from '../../../site/items';
 import { loadSite, seoMeta } from '../../../site/server';
 import { SITE_URL } from '../../../lib/site';
 
-export const revalidate = 60;
-
 async function find(id) {
-  const [{ ok, projects: records }, site] = await Promise.all([loadProjects({ next: { revalidate: 60 } }), loadSite()]);
+  const [{ ok, projects: records }, site] = await Promise.all([loadProjects({ live: true }), loadSite()]);
   const projects = withItems(site, 'project', records);
   const i = projects.findIndex((p) => String(p.id) === String(id));
   return { ok, projects, i };

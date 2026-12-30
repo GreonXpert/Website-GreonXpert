@@ -1,12 +1,10 @@
-// Careers — active openings rendered on the server (revalidates every 60s),
+// Careers — active openings rendered on the server,
 // with JobPosting structured data for each role.
 import CareersPage from '../../components/Careers/CareersPage';
 import { loadJobs } from '../../services/careersService';
 import page from '../../content/careers';
 import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
-
-export const revalidate = 60;
 
 export async function generateMetadata() {
   const content = contentFor(await loadSite(), page);
@@ -16,7 +14,7 @@ export async function generateMetadata() {
 const strip = (h = '') => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 export default async function Page() {
-  const { ok, jobs } = await loadJobs({ next: { revalidate: 60 } });
+  const { ok, jobs } = await loadJobs({ live: true });
   const ld = jobs.map((j) => ({
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
