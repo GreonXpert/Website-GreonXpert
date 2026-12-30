@@ -23,7 +23,7 @@ const SECTION_IDS = [
 const homeDefaults = () => ({
   key: 'home',
   seo: {
-    metaTitle: 'GreOn Xpert — Carbon, ESG & Climate-Project Intelligence',
+    metaTitle: 'GreOn Xpert - Carbon, ESG & Climate-Project Intelligence',
     metaDescription:
       'Measure emissions, govern ESG disclosures and develop climate projects with connected software, operational data and specialist expertise.',
   },
