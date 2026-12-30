@@ -251,7 +251,7 @@ export function Pill({ children, tone = 'default', dark, sx }) {
   const tones = {
     default: { bg: dark ? 'rgb(var(--gx-onDark-rgb) / 0.08)' : 'rgb(var(--gx-accent-rgb) / 0.06)', fg: dark ? 'rgb(var(--gx-onDark-rgb) / 0.85)' : T.body, bd: dark ? T.darkLine : T.line },
     accent: { bg: 'rgb(var(--gx-accent-rgb) / 0.14)', fg: T.accentDark, bd: 'rgb(var(--gx-accent-rgb) / 0.4)' },
-    muted: { bg: 'rgb(var(--gx-onDark-rgb) / 0.7)', fg: T.muted, bd: T.lineSolid },
+    muted: { bg: 'rgb(var(--gx-card-rgb) / 0.7)', fg: T.muted, bd: T.lineSolid },
   };
   const c = tones[tone] || tones.default;
   return (

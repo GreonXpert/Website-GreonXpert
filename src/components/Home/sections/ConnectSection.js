@@ -29,7 +29,7 @@ const ON = 'background:var(--gx-accent);color:var(--gx-card)';
 const tickFrames = {};
 const framesFor = (n) => { tickFrames[n] = tickFrames[n] || { ticks: ticksOf(n), texts: textsOf(n) }; return tickFrames[n]; };
 const ticksOf = (n) => Array.from({ length: n }, (_, k) => { const p = 6 + (k * 75) / n; return keyframes`0%,${p}%{${OFF}}${p + 4}%,90%{${ON}}95%,100%{${OFF}}`; });
-const textsOf = (n) => Array.from({ length: n }, (_, k) => { const p = 6 + (k * 75) / n; return keyframes`0%,${p}%{color:rgb(var(--gx-onDark-rgb) / .5)}${p + 4}%,90%{color:var(--gx-card)}95%,100%{color:rgb(var(--gx-onDark-rgb) / .5)}`; });
+const textsOf = (n) => Array.from({ length: n }, (_, k) => { const p = 6 + (k * 75) / n; return keyframes`0%,${p}%{color:rgb(var(--gx-onDark-rgb) / .5)}${p + 4}%,90%{color:var(--gx-onDark)}95%,100%{color:rgb(var(--gx-onDark-rgb) / .5)}`; });
 const ping = keyframes`0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}`;
 
 // stage zone for each step: Capture → sources, Validate/Govern → core, Analyse/Act → panel

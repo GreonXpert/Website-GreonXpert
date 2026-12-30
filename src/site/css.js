@@ -26,7 +26,7 @@ function readable(id, bg, c) {
   if (light) return { onDark: c.ink, footerInk: c.ink, ...all(['mint', 'mintText', 'mintSoft'], c.accentDark), ...all(['dark', 'dark2', 'dark3', 'dark4', 'dark5', 'dark6', 'footer'], mix(bg, '#FFFFFF', 0.45)) };
   return {
     ink: c.onDark, body: mix(c.onDark, bg, 0.2), muted: mix(c.onDark, bg, 0.35), label: mix(c.onDark, bg, 0.3), navText: mix(c.onDark, bg, 0.2), accentDark: c.mint, accent: bright(c.accent) < 0.5 ? c.mint : c.accent,
-    teal: mix(c.teal, '#FFFFFF', 0.4), ...all(['tealDeep', 'relSoftware'], c.mint), inkSolid: mix(bg, '#000000', 0.35),
+    ...all(['tealDeep', 'relSoftware'], c.mint), inkSolid: mix(bg, '#000000', 0.35),
     ...all(['page', 'card', 'surface', 'mintBand', 'field', 'placeholder', 'navBg', 'heroEnd', 'bar', ...Object.keys(c).filter((k) => /^tint/.test(k))], mix(bg, '#FFFFFF', 0.08)), ...all(['line', 'navLine', 'barLine'], mix(bg, '#FFFFFF', 0.2)),
   };
 }
