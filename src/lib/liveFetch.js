@@ -12,6 +12,7 @@ const good = new Map(); // url → last good body
 async function load(url, init) {
   try {
     const res = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(good.has(url) ? TIMEOUT_WITH_COPY_MS : TIMEOUT_MS) });
+    if (res.status === 404) good.delete(url); // removed on purpose: don't keep showing it
     if (!res.ok) throw new Error(`${res.status}`);
     const text = await res.text();
     JSON.parse(text); // a broken answer must not replace a good one

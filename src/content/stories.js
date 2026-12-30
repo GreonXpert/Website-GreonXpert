@@ -4,8 +4,20 @@
 
 const data = {
   seo: { title: 'Sustainability Stories · GreOn Xpert', description: 'Articles, videos and resources from the GreOn Xpert team on carbon data, ESG governance and climate projects.', image: 'img:' },
+  storyPage: {
+    breadcrumbAria: 'Breadcrumb',
+    stories: 'Stories',
+    onThisPage: 'On this page',
+    share: 'Share',
+    linkedinIcon: 'icon:LinkedIn',
+    linkedinAria: 'Share on LinkedIn',
+    linkIcon: 'icon:LinkRounded',
+    copyAria: 'Copy link',
+    sources: 'Sources',
+    keepReading: 'Keep reading',
+    couldntLoad: 'We couldn’t load this story just now.',
+    },
   readerBody: {
-    writtenBy: 'Written by',
     greonXpertTeam: 'GreOn Xpert team',
     speakers: 'Speakers',
     resource: 'Resource',
@@ -35,7 +47,6 @@ const data = {
     articlesVideosAndResources: 'Articles, videos and resources from the GreOn team on carbon data, ESG governance and climate projects.',
     },
   filterBar: { storyTypeAria: 'Story type', searchStories: 'Search stories', searchStoriesAria: 'Search stories', clearSearchAria: 'Clear search' },
-  reader: { closeAria: 'Close' },
   storiesPage: {
     featured: 'Featured',
     latest: 'Latest',

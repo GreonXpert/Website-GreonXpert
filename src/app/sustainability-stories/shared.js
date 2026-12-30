@@ -1,7 +1,7 @@
-// Shared server helpers for /sustainability-stories, /:category and /:category/:storyId.
+// Shared server helpers for /sustainability-stories and /:category.
 import { notFound } from 'next/navigation';
 import StoriesPage from '../../components/Stories/StoriesPage';
-import { loadStories } from '../../services/storiesService';
+import { brief, loadStories, storyHref } from '../../services/storiesService';
 import page from '../../content/stories';
 import { contentFor, loadSite, seoMeta } from '../../site/server';
 import { SITE_URL } from '../../lib/site';
@@ -39,19 +39,20 @@ function jsonLd(stories, description) {
           description: s.description || undefined,
           datePublished: s.date || s.publishedAt || s.createdAt,
           author: { '@type': 'Organization', name: s.author || 'GreOn Xpert' },
-          url: `${SITE_URL}/sustainability-stories/${String(s.category || 'blog').toLowerCase()}/${s._id}`,
+          url: `${SITE_URL}${storyHref(s)}`,
         },
       })),
     },
   }).replace(/</g, '\\u003c');
 }
 
-export async function renderStories(category, storyId) {
-  const [initial, site] = await Promise.all([loadStories(category === 'All' ? undefined : category, { live: true }), loadSite()]);
+export async function renderStories(category) {
+  const [loaded, site] = await Promise.all([loadStories(category === 'All' ? undefined : category, { live: true }), loadSite()]);
+  const initial = { ...loaded, stories: loaded.stories.map(brief), featured: loaded.featured.map(brief) };
   return (
     <>
       {initial.stories.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(initial.stories, contentFor(site, page).seo.description) }} />}
-      <StoriesPage initial={initial} initialCategory={category} storyId={storyId} />
+      <StoriesPage initial={initial} initialCategory={category} />
     </>
   );
 }
