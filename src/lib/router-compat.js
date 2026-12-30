@@ -25,7 +25,7 @@ export function useParams() {
 }
 
 export function useLocation() {
-  const pathname = usePathname();
+  const pathname = (usePathname() || '/').replace(/(.)\/+$/, '$1'); // same page with or without a final slash
   const search = useSearchParams();
   const [hash, setHash] = useState('');
   useEffect(() => {

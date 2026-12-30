@@ -19,6 +19,8 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Some browsers remember /page -> /page/ from the old site; redirecting back would loop, so serve both.
+  skipTrailingSlashRedirect: true,
   outputFileTracingRoot: dirname,
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
   // The old CRA env names are still read by legacy components; map them from the
