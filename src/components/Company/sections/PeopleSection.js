@@ -28,19 +28,22 @@ const initials = (n = '') => words(n).slice(0, 2).map((p) => p[0]).join('').toUp
 const grid = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
 const card = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } };
 
+// Advisor photos are uploaded as ready-made circles with a white ring; this zoom crops the ring away.
+const ROUND_ZOOM = 1.27;
+
 function Photo({ src, name, round }) {
   const tx = useContent(pageCopy, 'ui.photo');
   return (
     <Box sx={{
       position: 'relative', overflow: 'hidden', flexShrink: 0,
-      ...(round ? { width: 96, height: 96, borderRadius: '50%', boxShadow: '0 0 0 5px var(--gx-card), 0 0 0 7px rgb(var(--gx-accent-rgb) / .35)' } : { position: 'absolute', inset: 0 }),
+      ...(round ? { width: 184, height: 184, borderRadius: '50%', boxShadow: '0 0 0 7px var(--gx-card)' } : { position: 'absolute', inset: 0 }),
       background: 'radial-gradient(120% 90% at 50% 10%, var(--gx-photoA) 0%, var(--gx-photoB) 55%, var(--gx-photoC) 100%)',
     }}>
       {src ? (
         <Box component="img" src={src} alt={fill(tx.photoOfName, { name })} loading="lazy"
-          sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', transition: 'transform .6s cubic-bezier(.22,1,.36,1)' }} />
+          sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', transition: 'transform .6s cubic-bezier(.22,1,.36,1)', ...(round && { transform: `scale(${ROUND_ZOOM})`, transformOrigin: '45% 42%' }) }} />
       ) : (
-        <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontFamily: T.head, fontWeight: 700, fontSize: round ? 30 : 72, color: T.accentDark }}>{initials(name)}</Box>
+        <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontFamily: T.head, fontWeight: 700, fontSize: round ? 52 : 72, color: T.accentDark }}>{initials(name)}</Box>
       )}
     </Box>
   );
@@ -54,7 +57,7 @@ function LinkedIn({ href, name, onPhoto }) {
       sx={{ display: 'inline-grid', placeItems: 'center', flexShrink: 0, transition: 'background-color .25s, color .25s, border-color .25s',
         ...(onPhoto
           ? { width: 44, height: 44, borderRadius: '50%', color: 'var(--gx-onDark)', bgcolor: 'rgb(var(--gx-onDark-rgb) / .14)', border: '1px solid rgb(var(--gx-onDark-rgb) / .38)', backdropFilter: 'blur(8px)' }
-          : { width: 38, height: 38, borderRadius: '12px', color: '#0A66C2', bgcolor: 'rgba(10,102,194,.08)' }),
+          : { width: 44, height: 44, borderRadius: '50%', color: T.accentDark, bgcolor: 'var(--gx-mintBand)' }),
         '&:hover': { bgcolor: '#0A66C2', color: 'var(--gx-onDark)', borderColor: '#0A66C2' }, '&:focus-visible': { outline: `3px solid ${T.accent}`, outlineOffset: 2 } }}>
       <tx.linkedInIcon sx={{ fontSize: 21 }} />
     </Box>
@@ -132,25 +135,26 @@ export function AdvisorsSection({ advisors, members = [] }) {
         sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(3, 1fr)' }, gap: { xs: 2.5, md: 3 } }}>
         {members.map((a) => (
           <Box component={motion.li} variants={card} key={a._id || a.name}>
-            <TiltCard max={8} radius="26px">
-            <Box component="article" sx={{
-              height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', p: { xs: 3, md: 3.5 },
-              borderRadius: '26px', bgcolor: 'rgb(var(--gx-card-rgb) / .85)', backdropFilter: 'blur(12px)', border: `1px solid ${T.line}`, boxShadow: T.shadow,
-              transition: 'transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s',
-              '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px)', boxShadow: T.shadowHover } },
-            }}>
-              <Photo src={imageUrl(a.imageUrl)} name={a.name} round />
-              <Typography component="h3" sx={{ mt: 2.5, fontFamily: T.head, fontWeight: 700, fontSize: 19, color: T.ink }}>{a.name}</Typography>
-              <Typography sx={{ mt: 0.5, fontFamily: T.text, fontSize: 14.5, lineHeight: 1.5, color: T.body }}>
-                {a.title}{a.company ? <><br /><Box component="span" sx={{ color: T.accentDark, fontWeight: 600 }}>{a.company}</Box></> : null}
-              </Typography>
-              {(a.expertise || []).length > 0 && (
-                <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 0.75, justifyContent: 'center' }}>
-                  {a.expertise.slice(0, 3).map((t) => <Pill key={t} tone="accent">{t}</Pill>)}
+            <TiltCard max={4} radius="28px">
+              <Box component="article" sx={{
+                height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', pb: 3.5,
+                borderRadius: '28px', bgcolor: 'var(--gx-card)', boxShadow: '0 30px 60px -40px rgb(var(--gx-shade-rgb) / .55)',
+                '@media (hover: hover) and (prefers-reduced-motion: no-preference)': { '&:hover img': { transform: `scale(${ROUND_ZOOM * 1.035})` } },
+              }}>
+                <Box aria-hidden sx={{ alignSelf: 'stretch', flexShrink: 0, height: 132, mb: '-98px', background: 'linear-gradient(135deg, var(--gx-tintA) 0%, var(--gx-photoC) 100%)' }} />
+                <Photo src={imageUrl(a.imageUrl)} name={a.name} round />
+                <Box sx={{ px: 3, pt: 3 }}>
+                  <Typography component="h3" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: 23, letterSpacing: '-0.015em', lineHeight: 1.25, color: T.ink }}>{a.name}</Typography>
+                  <Typography sx={{ mt: 0.75, fontFamily: T.text, fontWeight: 500, fontSize: 15.5, lineHeight: 1.45, color: T.accentDark, textWrap: 'balance' }}>{a.title}</Typography>
+                  {a.company && <Typography sx={{ mt: 0.25, fontFamily: T.text, fontWeight: 600, fontSize: 15, color: T.body }}>{a.company}</Typography>}
+                  {(a.expertise || []).length > 0 && (
+                    <Box sx={{ mt: 2.25, display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
+                      {a.expertise.slice(0, 3).map((t) => <Pill key={t} sx={{ px: 1.6, py: 0.6, fontSize: 13.5, border: 0, bgcolor: 'var(--gx-mintBand)', color: 'var(--gx-tealDeep)' }}>{t}</Pill>)}
+                    </Box>
+                  )}
                 </Box>
-              )}
-              <Box sx={{ mt: 'auto', pt: 2.5 }}><LinkedIn href={a.linkedinUrl} name={a.name} /></Box>
-            </Box>
+                <Box sx={{ mt: 'auto', pt: 3 }}><LinkedIn href={a.linkedinUrl} name={a.name} /></Box>
+              </Box>
             </TiltCard>
           </Box>
         ))}
