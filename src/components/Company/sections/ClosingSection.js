@@ -6,8 +6,8 @@ import { Box, Typography } from '@mui/material';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import { T, Section, SectionHeader, Eyebrow, GradientHeadline, Reveal, CtaButton, ArrowLink } from '../../Home/common';
-import { TiltCard, Magnetic } from './interactive';
+import { T, Section, SectionHeader, Eyebrow, GradientHeadline, Reveal, CtaButton } from '../../Home/common';
+import { Magnetic } from './interactive';
 import { fill, useContent } from '../../../site/runtime';
 import pageCopy from '../../../content/company';
 
@@ -45,23 +45,67 @@ function CopyBtn({ value, label }) {
   };
   return (
     <Box component="button" type="button" onClick={copy} aria-label={done ? fill(tx.labelCopied, { label }) : fill(tx.copyLabel, { label })}
-      sx={{ ml: 'auto', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1.25, height: 30, borderRadius: '999px', cursor: 'pointer',
-        border: `1px solid ${done ? T.accent : T.lineSolid}`, bgcolor: done ? 'rgb(var(--gx-accent-rgb) / .12)' : 'var(--gx-card)', color: done ? T.accentDark : T.muted,
-        fontFamily: T.text, fontSize: 12, fontWeight: 600, transition: 'all .25s', opacity: { xs: 1, md: 0 },
-        '&:hover, &:focus-visible': { color: T.accentDark, borderColor: T.accent }, '&:focus-visible': { outline: `2px solid ${T.accent}`, outlineOffset: 2, opacity: 1 } }}>
+      sx={{ ml: 'auto', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 0.6, px: { xs: 0, sm: 1.4, md: 0, lg: 1.4 }, width: { xs: 36, sm: 'auto', md: 36, lg: 'auto' }, height: 36, borderRadius: '999px', cursor: 'pointer',
+        border: `1px solid ${done ? 'var(--gx-mint)' : 'rgb(var(--gx-onDark-rgb) / .2)'}`, bgcolor: done ? 'rgb(var(--gx-mint-rgb) / .16)' : 'transparent', color: done ? 'var(--gx-mint)' : 'rgb(var(--gx-onDark-rgb) / .78)',
+        fontFamily: T.text, fontSize: 12.5, fontWeight: 600, transition: 'color .25s, border-color .25s, background-color .25s',
+        '&:hover': { color: 'var(--gx-mint)', borderColor: 'var(--gx-mint)' }, '&:focus-visible': { outline: '2px solid var(--gx-mint)', outlineOffset: 2 } }}>
       {done ? <CheckRoundedIcon sx={{ fontSize: 15 }} /> : <ContentCopyRoundedIcon sx={{ fontSize: 14 }} />}
-      {done ? tx.copied : tx.copy}
+      <Box component="span" sx={{ display: { xs: 'none', sm: 'inline', md: 'none', lg: 'inline' } }}>{done ? tx.copied : tx.copy}</Box>
     </Box>
   );
 }
 
-function InfoRow({ icon: Icon, children, copy, copyLabel }) {
+function InfoRow({ icon: Icon, label, children, copy, copyLabel }) {
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', py: 1.25, px: 1, mx: -1, borderRadius: '14px', transition: 'background .25s',
-      '&:hover': { bgcolor: 'rgb(var(--gx-accent-rgb) / .06)' }, '&:hover button': { opacity: 1 } }}>
-      <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '11px', display: 'grid', placeItems: 'center', bgcolor: 'rgb(var(--gx-accent-rgb) / .12)', color: T.accentDark }}><Icon sx={{ fontSize: 19 }} /></Box>
-      <Box sx={{ fontFamily: T.text, fontSize: 15, lineHeight: 1.6, color: T.body, pt: 0.75, '& a': { color: T.ink, fontWeight: 600, textDecoration: 'none' }, '& a:hover': { color: T.accentDark, textDecoration: 'underline' } }}>{children}</Box>
-      {copy && <Box sx={{ ml: 'auto', pt: 0.4 }}><CopyBtn value={copy} label={copyLabel} /></Box>}
+    <Box sx={{ display: 'flex', gap: { xs: 1.5, sm: 2 }, alignItems: 'center' }}>
+      <Box sx={{ width: { xs: 38, sm: 44 }, height: { xs: 38, sm: 44 }, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'rgb(var(--gx-onDark-rgb) / .1)', color: 'var(--gx-mintText)' }}><Icon sx={{ fontSize: 21 }} /></Box>
+      <Box sx={{ minWidth: 0, fontFamily: T.text, fontSize: { xs: 14.5, sm: 15.5 }, fontWeight: 600, lineHeight: 1.5, overflowWrap: 'anywhere',
+        '& a': { color: 'var(--gx-onDark)', textDecoration: 'none', borderRadius: '4px' }, '& a:hover': { color: 'var(--gx-mintText)', textDecoration: 'underline', textUnderlineOffset: 4 },
+        '& a:focus-visible': { outline: '2px solid var(--gx-mint)', outlineOffset: 3 } }}>
+        {label && <Box component="span" sx={{ display: 'block', mb: 0.25, fontSize: 13.5, fontWeight: 500, color: 'var(--gx-mintSoft)' }}>{label}</Box>}
+        {children}
+      </Box>
+      {copy && <CopyBtn value={copy} label={copyLabel} />}
+    </Box>
+  );
+}
+
+// Height lines of a map, drawn once as plain SVG paths around the office pin.
+const CONTOURS = Array.from({ length: 22 }, (_, n) => {
+  const i = n + 1;
+  let d = '';
+  for (let deg = 0; deg < 360; deg += 4) {
+    const t = (deg * Math.PI) / 180;
+    const r = i * 20 * (1 + 0.16 * Math.sin(2 * t + 0.7 + i * 0.09) + 0.08 * Math.sin(3 * t - i * 0.13) + 0.04 * Math.cos(5 * t + i * 0.2));
+    d += `${deg ? 'L' : 'M'}${(r * 1.25 * Math.cos(t)).toFixed(1)} ${(r * Math.sin(t)).toFixed(1)}`;
+  }
+  return { d: `${d}Z`, opacity: (0.6 - (0.42 * i) / 22).toFixed(2) };
+});
+
+function OfficePanel({ corporate, tx }) {
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${corporate.legalName}, ${corporate.address}`)}`;
+  return (
+    <Box sx={{ position: 'relative', height: '100%', overflow: 'hidden', borderRadius: { xs: '22px', md: '26px' }, color: 'var(--gx-onDark)',
+      display: 'flex', flexDirection: 'column', p: { xs: 1.5, sm: 3, md: 3.5 },
+      background: `linear-gradient(150deg, ${T.dark} 0%, ${T.dark2} 100%)` }}>
+      <Box sx={{ position: 'relative', flexGrow: 1, minHeight: { xs: 210, md: 240 }, display: 'grid', placeItems: 'center' }}>
+        <Box component="svg" aria-hidden viewBox="-450 -450 900 900" fill="none" stroke="var(--gx-mintText)" strokeWidth="1.2"
+          sx={{ position: 'absolute', top: '50%', left: '50%', width: 900, height: 900, transform: 'translate(-50%, -50%)', pointerEvents: 'none' }}>
+          {CONTOURS.map((c) => <path key={c.d} d={c.d} strokeOpacity={c.opacity} />)}
+        </Box>
+        <Box aria-hidden sx={{ position: 'relative', width: 68, height: 68, borderRadius: '50%', display: 'grid', placeItems: 'center', background: T.gradient,
+          boxShadow: '0 0 0 14px rgb(var(--gx-accent-rgb) / .2)',
+          '&::after': { content: '""', position: 'absolute', inset: -14, borderRadius: '50%', border: '1.5px solid rgb(var(--gx-mint-rgb) / .7)', animation: 'gxOfficePulse 3.2s ease-out infinite' },
+          '@keyframes gxOfficePulse': { '0%': { transform: 'scale(1)', opacity: 0.9 }, '70%, 100%': { transform: 'scale(1.75)', opacity: 0 } } }}>
+          <tx.locationOnIcon sx={{ fontSize: 32 }} />
+        </Box>
+      </Box>
+      <Box component="address" sx={{ position: 'relative', fontStyle: 'normal', display: 'grid', gap: 2, p: { xs: 2, sm: 3 }, borderRadius: '20px',
+        bgcolor: 'rgb(var(--gx-dark3-rgb) / .94)', border: '1px solid rgb(var(--gx-onDark-rgb) / .14)' }}>
+        <InfoRow icon={tx.businessIcon} label={corporate.legalName}><a href={mapUrl} target="_blank" rel="noopener noreferrer">{corporate.address}</a></InfoRow>
+        <InfoRow icon={tx.mailIcon} copy={corporate.email} copyLabel="email"><a href={`mailto:${corporate.email}`}>{corporate.email}</a></InfoRow>
+        {corporate.phone && <InfoRow icon={tx.phoneIcon} copy={corporate.phone} copyLabel="phone number"><a href={`tel:${corporate.phone.replace(/\s+/g, '')}`}>{corporate.phone}</a></InfoRow>}
+      </Box>
     </Box>
   );
 }
@@ -70,39 +114,27 @@ export function CorporateSection({ corporate, aeo, careers }) {
   const tx = useContent(pageCopy, 'ui.corporateSection');
   return (
     <Section id="corporate" tone="surface" orbs>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.1fr 0.9fr' }, gap: { xs: 3, md: 4 } }}>
-        <Reveal>
-          <Box sx={{ height: '100%', p: { xs: 3, md: 4.5 }, borderRadius: '28px', bgcolor: 'var(--gx-card)', border: `1px solid ${T.lineSolid}`, boxShadow: T.shadow }}>
+      <Reveal>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.1fr) minmax(0, .9fr)' }, p: { xs: 1.25, md: 2 }, borderRadius: { xs: '30px', md: '40px' },
+          bgcolor: 'var(--gx-card)', border: `1px solid ${T.lineSolid}`, boxShadow: '0 44px 90px -48px rgb(var(--gx-shade-rgb) / .5)' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', px: { xs: 1.75, sm: 3, md: 5 }, pt: { xs: 3, md: 5 }, pb: { xs: 4, md: 4 } }}>
             <Eyebrow>{corporate.eyebrow}</Eyebrow>
-            <Typography component="h2" id="corporate-title" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 24, md: 30 }, color: T.ink, mb: 2 }}>{aeo.question}</Typography>
-            <Typography sx={{ fontFamily: T.text, fontSize: { xs: 15.5, md: 16.5 }, lineHeight: 1.75, color: T.body, mb: 3 }}>{aeo.answer}</Typography>
-            <Box component="address" sx={{ fontStyle: 'normal', borderTop: `1px solid ${T.lineSolid}`, pt: 1.5 }}>
-              <InfoRow icon={tx.businessIcon}><b style={{ color: T.ink }}>{corporate.legalName}</b></InfoRow>
-              <InfoRow icon={tx.locationOnIcon}>{corporate.address}</InfoRow>
-              <InfoRow icon={tx.mailIcon} copy={corporate.email} copyLabel="email"><a href={`mailto:${corporate.email}`}>{corporate.email}</a></InfoRow>
-              {corporate.phone && <InfoRow icon={tx.phoneIcon} copy={corporate.phone} copyLabel="phone number"><a href={`tel:${corporate.phone.replace(/\s+/g, '')}`}>{corporate.phone}</a></InfoRow>}
+            <Typography component="h2" id="corporate-title" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: { xs: 30, sm: 38, lg: 44 }, lineHeight: 1.12, letterSpacing: '-0.02em', color: T.ink, mb: 2.5 }}>{aeo.question}</Typography>
+            <Typography sx={{ fontFamily: T.text, fontSize: { xs: 16, md: 17 }, lineHeight: 1.75, color: T.body, mb: 4 }}>{aeo.answer}</Typography>
+            <Box sx={{ width: '100%', mt: 'auto', pt: 3.5, borderTop: `1px solid ${T.lineSolid}`, display: 'flex', flexWrap: { xs: 'wrap', sm: 'nowrap', md: 'wrap', lg: 'nowrap' }, alignItems: 'center', gap: 2.5 }}>
+              <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', flexGrow: 1 }}>
+                <Box aria-hidden sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'rgb(var(--gx-accent-rgb) / .12)', color: T.accentDark }}><tx.rocketLaunchIcon sx={{ fontSize: 22 }} /></Box>
+                <Box>
+                  <Typography component="h3" sx={{ fontFamily: T.head, fontWeight: 700, fontSize: 21, lineHeight: 1.25, color: T.ink }}>{careers.title}</Typography>
+                  <Typography sx={{ mt: 0.5, fontFamily: T.text, fontSize: 15, lineHeight: 1.55, color: T.body }}>{careers.text}</Typography>
+                </Box>
+              </Box>
+              <CtaButton href={careers.link?.href} sx={{ flexShrink: 0, whiteSpace: 'nowrap', width: { xs: '100%', sm: 'auto' } }}>{careers.link?.label}</CtaButton>
             </Box>
           </Box>
-        </Reveal>
-        <Reveal delay={0.12} sx={{ height: '100%' }}>
-          <TiltCard max={7} radius="28px" glow="rgb(var(--gx-mint-rgb) / .25)">
-          <Box sx={{
-            position: 'relative', height: '100%', minHeight: 300, p: { xs: 3, md: 4.5 }, borderRadius: '28px', overflow: 'hidden', color: 'var(--gx-onDark)',
-            display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
-            background: `radial-gradient(500px 300px at 90% 0%, rgb(var(--gx-mint-rgb) / .45), transparent 60%), linear-gradient(160deg, ${T.dark} 0%, ${T.dark2} 100%)`,
-          }}>
-            <Box aria-hidden sx={{ position: 'absolute', top: -40, right: -40, width: 220, height: 220, borderRadius: '50%', border: '1.5px dashed rgb(var(--gx-mintText-rgb) / .35)' }} />
-            <Box aria-hidden sx={{ position: 'absolute', top: 10, right: 10, width: 120, height: 120, borderRadius: '50%', border: '1.5px solid rgb(var(--gx-mintText-rgb) / .25)' }} />
-            <Box sx={{ width: 56, height: 56, borderRadius: '18px', display: 'grid', placeItems: 'center', background: T.gradient, mb: 'auto', boxShadow: '0 16px 30px -12px rgb(var(--gx-accent-rgb) / .8)' }}>
-              <tx.rocketLaunchIcon sx={{ fontSize: 28 }} />
-            </Box>
-            <Typography component="h3" sx={{ mt: 6, fontFamily: T.head, fontWeight: 700, fontSize: { xs: 24, md: 30 }, lineHeight: 1.2 }}>{careers.title}</Typography>
-            <Typography sx={{ mt: 1.25, mb: 3, fontFamily: T.text, fontSize: 16, lineHeight: 1.65, color: 'rgb(var(--gx-onDark-rgb) / .8)' }}>{careers.text}</Typography>
-            <ArrowLink href={careers.link?.href} dark>{careers.link?.label}</ArrowLink>
-          </Box>
-          </TiltCard>
-        </Reveal>
-      </Box>
+          <OfficePanel corporate={corporate} tx={tx} />
+        </Box>
+      </Reveal>
     </Section>
   );
 }
